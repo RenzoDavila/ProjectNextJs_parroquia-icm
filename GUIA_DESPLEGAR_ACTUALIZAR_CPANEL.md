@@ -1,31 +1,49 @@
 # 🚀 Guía de Despliegue — Parroquia ICM en cPanel
 
 > Sigue esta guía **paso a paso** cada vez que necesites actualizar la web en producción.
+> ⚠️ **Ejecuta cada comando individualmente, uno por uno. NO los copies todos juntos.**
 
 ---
 
 ## 📦 FASE 1: Compilar en tu PC
 
-Abre **PowerShell** en la carpeta del proyecto y ejecuta estos 4 comandos:
+Abre **PowerShell** en la carpeta del proyecto y ejecuta **cada comando por separado**, esperando a que termine antes de ejecutar el siguiente:
+
+### Paso 1.1 — Compilar el proyecto
 
 ```powershell
-# 1. Compilar el proyecto
 $env:JWT_SECRET='build-time-placeholder'; $env:NODE_ENV='production'; npm run build
+```
 
-# 2. Copiar archivos estáticos al standalone (SIN ESTO no hay estilos)
+⏳ Espera a que termine (puede tardar 1-2 minutos). Debe decir `✓ Generating static pages`.
+
+### Paso 1.2 — Copiar archivos estáticos al standalone
+
+```powershell
 Copy-Item -Recurse -Force "public" ".next\standalone\public"
+```
+
+```powershell
 Copy-Item -Recurse -Force ".next\static" ".next\standalone\.next\static"
+```
 
-# 3. Crear el ZIP
+> ⚠️ **SIN ESTO no habrá estilos CSS en la web.**
+
+### Paso 1.3 — Crear el ZIP
+
+```powershell
 Compress-Archive -Path ".next\standalone\*" -DestinationPath "update.zip" -Force
+```
 
-# 4. Verificar que se creó
+### Paso 1.4 — Verificar que se creó
+
+```powershell
 Get-Item "update.zip" | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}}
 ```
 
 ✅ Deberías ver algo como: `update.zip — 14.1 MB`
 
-> ⚠️ **Si el build falla** con error de `JWT_SECRET`: asegúrate de haber ejecutado la línea 1 completa (incluye `$env:JWT_SECRET=...`).
+> ⚠️ **Si el build falla** con error de `JWT_SECRET`: asegúrate de haber ejecutado el paso 1.1 completo (incluye `$env:JWT_SECRET=...`).
 
 ---
 
@@ -57,41 +75,94 @@ El ZIP debe quedar en la carpeta **`ProjectNextJs_parroquia-icm`** (NO en `publi
 
 ## 🖥️ FASE 3: Instalar en el servidor
 
-Abre **cPanel → Terminal** y ejecuta estos comandos **uno por uno**:
+Abre **cPanel → Terminal** y ejecuta estos comandos **UNO POR UNO**.
+**No copies varios comandos a la vez.** Espera a que cada uno termine antes de ejecutar el siguiente.
+
+---
+
+### Paso 3.1 — Entrar a la carpeta del proyecto
 
 ```bash
-# 1. Entrar a la carpeta del proyecto
 cd /home/corazon2/ProjectNextJs_parroquia-icm
-
-# 2. Verificar que el ZIP está aquí
-ls -la update.zip
-
-# 3. Borrar la versión vieja (NO borra .env.production)
-rm -rf .next node_modules public server.js package.json package-lock.json src database scripts
-
-# 4. Descomprimir
-unzip update.zip
-
-# 5. Corregir permisos (OBLIGATORIO - evita error 500)
-chmod -R 755 /home/corazon2/ProjectNextJs_parroquia-icm/
-
-# 6. Recrear enlace a imágenes subidas (OBLIGATORIO - sin esto no se ven banners ni fotos)
-ln -s /home/corazon2/public_html/uploads /home/corazon2/ProjectNextJs_parroquia-icm/public/uploads
-
-# 7. Limpiar el ZIP
-rm update.zip
 ```
 
-### ¿Cómo saber si todo salió bien?
+---
 
-Después del paso 4, deberías ver muchos archivos descomprimiéndose.
-Después del paso 6, verifica con:
+### Paso 3.2 — Verificar que el ZIP está aquí
+
+```bash
+ls -la update.zip
+```
+
+✅ Debe mostrar el archivo `update.zip` con su tamaño (~14 MB).
+
+❌ Si dice `No such file or directory`: el ZIP no se subió o está en otra carpeta. Vuelve a la Fase 2.
+
+---
+
+### Paso 3.3 — Borrar la versión vieja
+
+```bash
+rm -rf .next node_modules public server.js package.json package-lock.json src database scripts
+```
+
+> ℹ️ Esto NO borra `.env.production` ni `update.zip`.
+
+---
+
+### Paso 3.4 — ⭐ Descomprimir el ZIP (NO SALTAR ESTE PASO)
+
+```bash
+unzip update.zip
+```
+
+⏳ Espera a que termine. Deberías ver **muchos archivos** descomprimiéndose en la terminal.
+
+✅ Al terminar, verifica que se extrajo correctamente:
+
+```bash
+ls server.js public/
+```
+
+Debe mostrar `server.js` y el contenido de la carpeta `public/` (imágenes, logos, etc.).
+
+❌ Si `server.js` no aparece, algo salió mal con el ZIP. Vuelve a la Fase 1.
+
+---
+
+### Paso 3.5 — Corregir permisos
+
+```bash
+chmod -R 755 /home/corazon2/ProjectNextJs_parroquia-icm/
+```
+
+> ⚠️ **OBLIGATORIO** — sin esto tendrás Error 500.
+
+---
+
+### Paso 3.6 — Recrear enlace a imágenes subidas
+
+```bash
+ln -s /home/corazon2/public_html/uploads /home/corazon2/ProjectNextJs_parroquia-icm/public/uploads
+```
+
+> ⚠️ **OBLIGATORIO** — sin esto no se verán banners ni fotos subidas.
+
+✅ Verifica que funciona:
 
 ```bash
 ls -la public/uploads/
 ```
 
-Debe mostrar: `banners` y `team`.
+Debe mostrar carpetas como `banners` y `team`.
+
+---
+
+### Paso 3.7 — Limpiar el ZIP
+
+```bash
+rm update.zip
+```
 
 ---
 
@@ -105,7 +176,7 @@ Debe mostrar: `banners` y `team`.
 
 ## ✅ FASE 5: Verificar
 
-Abre en tu navegador:
+Abre en tu navegador (espera unos segundos después del restart):
 
 | Qué verificar    | URL                                                                     |
 | ---------------- | ----------------------------------------------------------------------- |
@@ -120,28 +191,29 @@ Abre en tu navegador:
 /home/corazon2/nodevenv/ProjectNextJs_parroquia-icm/20/bin/node server.js
 ```
 
-Debe mostrar `✓ Ready in Xs`. Para con `Ctrl+C`.
+Debe mostrar `> Server listening at http://localhost:3000 as production`. Para con `Ctrl+C`.
 
 ---
 
 ## 🔧 Solución de Problemas
 
-| Problema                            | Causa                                 | Solución                                                                                             |
-| ----------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Error 500** en la web             | Permisos incorrectos                  | `chmod -R 755 /home/corazon2/ProjectNextJs_parroquia-icm/`                                           |
-| **Sin estilos / CSS roto**          | No se copió `.next/static`            | Repetir paso 2 de la Fase 1 y resubir                                                                |
-| **Banners/fotos no cargan**         | Falta symlink de uploads              | `ln -s /home/corazon2/public_html/uploads /home/corazon2/ProjectNextJs_parroquia-icm/public/uploads` |
-| **API devuelve error**              | BD no conecta (SSL forzado u otro)    | Verificar `.env.production` tiene `DB_SSL=false`                                                     |
-| **Build falla con JWT_SECRET**      | Variable no definida                  | Ejecutar `$env:JWT_SECRET='placeholder'` antes del build                                             |
-| **`unzip: cannot find update.zip`** | ZIP subido en carpeta equivocada      | Moverlo: `mv /home/corazon2/public_html/update.zip /home/corazon2/ProjectNextJs_parroquia-icm/`      |
-| **`node: command not found`**       | Node no está en PATH del servidor     | Usar ruta completa: `/home/corazon2/nodevenv/ProjectNextJs_parroquia-icm/20/bin/node`                |
-| **`Cannot find module 'next'`**     | Permisos en node_modules              | `chmod -R 755 node_modules/`                                                                         |
-| **`EADDRINUSE`** al probar manual   | La app de Passenger ya está corriendo | Normal, hacer la prueba vía navegador                                                                |
-| **Login "Credenciales inválidas"**  | Hash de contraseña no coincide        | Seguir la sección "Crear/Resetear Usuario Admin" más abajo                                           |
+| Problema                                        | Causa                                 | Solución                                                                                             |
+| ----------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Error 500** en la web                         | Permisos incorrectos                  | `chmod -R 755 /home/corazon2/ProjectNextJs_parroquia-icm/`                                           |
+| **Sin estilos / CSS roto**                      | No se copió `.next/static`            | Repetir paso 1.2 de la Fase 1 y resubir                                                             |
+| **Banners/fotos no cargan**                     | Falta symlink de uploads              | `ln -s /home/corazon2/public_html/uploads /home/corazon2/ProjectNextJs_parroquia-icm/public/uploads` |
+| **API devuelve error**                          | BD no conecta (SSL forzado u otro)    | Verificar `.env.production` tiene `DB_SSL=false`                                                     |
+| **Build falla con JWT_SECRET**                  | Variable no definida                  | Ejecutar `$env:JWT_SECRET='placeholder'` antes del build                                             |
+| **`unzip: cannot find update.zip`**             | ZIP subido en carpeta equivocada      | Moverlo: `mv /home/corazon2/public_html/update.zip /home/corazon2/ProjectNextJs_parroquia-icm/`      |
+| **`ln: No such file or directory`**             | Se saltó el paso 3.4 (unzip)          | Ejecutar `unzip update.zip` primero (paso 3.4)                                                       |
+| **`node: command not found`**                   | Node no está en PATH del servidor     | Usar ruta completa: `/home/corazon2/nodevenv/ProjectNextJs_parroquia-icm/20/bin/node`                |
+| **`Cannot find module 'next'`**                 | Permisos en node_modules              | `chmod -R 755 node_modules/`                                                                         |
+| **`EADDRINUSE`** al probar manual               | La app de Passenger ya está corriendo | Normal, hacer la prueba vía navegador                                                                |
+| **Login "Credenciales inválidas"**              | Hash de contraseña no coincide        | Seguir la sección "Crear/Resetear Usuario Admin" más abajo                                           |
 
 ---
 
-## � Crear o Resetear Usuario Admin (solo primera vez o si olvidas la contraseña)
+## 🔑 Crear o Resetear Usuario Admin (solo primera vez o si olvidas la contraseña)
 
 ### Paso 1: Generar el hash de la contraseña en tu PC
 
@@ -194,25 +266,55 @@ pool.query('UPDATE admin_users SET password_hash = \$1 WHERE email = \$2', ['HAS
 
 ---
 
-## �📋 Resumen Express (para copiar/pegar rápido)
+## 📋 Resumen Express (para copiar/pegar rápido)
 
-### En tu PC (PowerShell):
+> ⚠️ **Solo usa este resumen si ya conoces bien el proceso.** Si es tu primera vez o tienes dudas, sigue la guía completa de arriba.
+
+### En tu PC (PowerShell) — ejecutar uno por uno:
 
 ```powershell
 $env:JWT_SECRET='build-time-placeholder'; $env:NODE_ENV='production'; npm run build
+```
+
+```powershell
 Copy-Item -Recurse -Force "public" ".next\standalone\public"
+```
+
+```powershell
 Copy-Item -Recurse -Force ".next\static" ".next\standalone\.next\static"
+```
+
+```powershell
 Compress-Archive -Path ".next\standalone\*" -DestinationPath "update.zip" -Force
 ```
 
-### En el servidor (después de subir el ZIP a `ProjectNextJs_parroquia-icm`):
+### En el servidor (después de subir el ZIP) — ejecutar uno por uno:
 
 ```bash
 cd /home/corazon2/ProjectNextJs_parroquia-icm
+```
+
+```bash
+ls -la update.zip
+```
+
+```bash
 rm -rf .next node_modules public server.js package.json package-lock.json src database scripts
+```
+
+```bash
 unzip update.zip
+```
+
+```bash
 chmod -R 755 /home/corazon2/ProjectNextJs_parroquia-icm/
+```
+
+```bash
 ln -s /home/corazon2/public_html/uploads /home/corazon2/ProjectNextJs_parroquia-icm/public/uploads
+```
+
+```bash
 rm update.zip
 ```
 

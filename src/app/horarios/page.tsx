@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import ClientPublicLayout from "@/components/layout/ClientPublicLayout";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { Clock, User, Church } from "lucide-react";
 
@@ -53,9 +54,18 @@ export default function HorariosPage() {
     sundays: [],
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [hero, setHero] = useState({ title: 'Horarios', subtitle: 'Misas, Secretaría y Atención Pastoral', imageUrl: null as string | null });
 
   useEffect(() => {
     fetchSchedules();
+    fetch('/api/page-headers?slug=horarios')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          setHero({ title: data.data.title, subtitle: data.data.subtitle, imageUrl: data.data.image_url });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const fetchSchedules = async () => {
@@ -75,20 +85,11 @@ export default function HorariosPage() {
   return (
     <ClientPublicLayout>
       {/* Hero Banner */}
-      <section 
-        className="relative h-[300px] md:h-[400px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1548690595-90c53c39a7e4?q=80&w=2000')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Horarios</h1>
-            <p className="text-lg md:text-xl">Misas, Secretaría y Atención Pastoral</p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={hero.title}
+        subtitle={hero.subtitle}
+        imageUrl={hero.imageUrl}
+      />
 
       {/* Mass Schedule Section */}
       <section className="py-16 bg-white">

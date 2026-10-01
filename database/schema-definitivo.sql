@@ -60,7 +60,7 @@ CREATE TABLE site_config (
 
 -- Datos iniciales
 INSERT INTO site_config (config_key, config_value, config_type, description) VALUES
-('site_name', 'Parroquia Inmaculado Corazón de María', 'text', 'Nombre del sitio'),
+('site_name', 'Parroquia del Inmaculado Corazón de María, Miraflores, Arequipa', 'text', 'Nombre del sitio'),
 ('site_tagline', 'Miraflores, Arequipa', 'text', 'Subtítulo del sitio'),
 ('site_email', 'icmpamiraflores@gmail.com', 'text', 'Email principal'),
 ('site_phone', '(054) 222191', 'text', 'Teléfono principal'),
@@ -159,7 +159,7 @@ CREATE TABLE interest_pages (
 );
 
 INSERT INTO interest_pages (title, image_url, link_url, display_order) VALUES
-('Catequesis', 'https://images.unsplash.com/photo-1544776193-52f10d0f912c?w=400', '#', 1),
+('Catequesis', 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=400', '#', 1),
 ('Cáritas', 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=400', '#', 2),
 ('Jóvenes', 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400', '#', 3),
 ('Familias', 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=400', '#', 4);
@@ -459,7 +459,7 @@ CREATE TABLE admin_users (
 
 -- Usuario admin por defecto (password: Admin123!)
 INSERT INTO admin_users (email, password_hash, name, role) VALUES
-('admin@parroquiaicm.com', '$2b$10$rKqF8xMJKhGkPXvZ5J5YOuX8QGY7VzJ9xKVJGwJxGKJGxKVJGwJxG', 'Administrador', 'admin');
+('admin@parroquiaicm.com', '$2b$10$NshistOkWSHKVIzwP8jk/OUHMiWATjh81CtStyGPdKGqXxGMnNpoC', 'Administrador', 'admin');
 
 -- ============================================
 -- 19. TIPOS DE MISAS (SISTEMA DE RESERVAS)
@@ -642,11 +642,86 @@ CREATE INDEX idx_mass_available_times_day ON mass_available_times(day_type);
 CREATE INDEX idx_payment_methods_code ON payment_methods(code);
 
 -- ============================================
+-- TABLA 25: PAGE_HEADERS
+-- Headers/Heroes de las páginas públicas
+-- ============================================
+
+CREATE TABLE page_headers (
+  id SERIAL PRIMARY KEY,
+  page_slug VARCHAR(100) UNIQUE NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  subtitle VARCHAR(500),
+  image_url TEXT,
+  is_active BOOLEAN DEFAULT true,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO page_headers (page_slug, title, subtitle, image_url) VALUES
+('servicios', 'Servicios Sacramentales', 'Bautismo y Matrimonio', '/images/bg/servicios-hero.jpg'),
+('nosotros', 'Nosotros', 'Parroquia del Inmaculado Corazón de María', NULL),
+('horarios', 'Horarios', 'Misas, Secretaría y Atención Pastoral', NULL),
+('galeria', 'Galería de Fotos', 'Momentos especiales de nuestra comunidad', NULL),
+('contacto', 'Contáctanos', 'Estamos aquí para ayudarte', NULL);
+
+-- ============================================
+-- 26. WELCOME SLIDES (Slider de Inicio)
+-- ============================================
+-- Usado por: Home (Sección Bienvenidos / Slider)
+-- API: GET /api/welcome-slides, Admin: /api/admin/welcome-slides
+
+CREATE TABLE welcome_slides (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  icon VARCHAR(50) DEFAULT 'info',
+  link_url VARCHAR(255) DEFAULT '#',
+  link_text VARCHAR(100) DEFAULT 'Ver más',
+  display_order INTEGER DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO welcome_slides (title, description, icon, link_url, link_text, display_order) VALUES
+('Horarios de Misas', 'Consulta los horarios de misas, confesiones y atención de secretaría.', 'clock', '/horarios', 'Ver Horarios', 1),
+('Servicios Sacramentales', 'Bautismo, Matrimonio y otros sacramentos que ofrecemos en nuestra parroquia.', 'church', '/servicios', 'Ver Servicios', 2),
+('Contáctanos', 'Estamos aquí para atenderte. Escríbenos o visítanos en nuestra parroquia.', 'phone', '/contacto', 'Ir a Contacto', 3),
+('Reservar Misa', 'Reserva una misa por tus intenciones especiales de forma fácil y rápida.', 'calendar', '/reservar', 'Reservar Ahora', 4),
+('Galería de Fotos', 'Revive los mejores momentos de nuestra comunidad parroquial.', 'image', '/galeria', 'Ver Galería', 5),
+('Nuestra Parroquia', 'Conoce nuestra historia, equipo pastoral y grupos parroquiales.', 'users', '/nosotros', 'Conocer Más', 6);
+
+-- ============================================
+-- 27. DONATION INFO (Información de Donaciones)
+-- ============================================
+-- Usado por: Home (Sección Donaciones compacta), Footer (Acordeón)
+-- API: GET /api/donation-info, Admin: /api/admin/donation-info
+
+CREATE TABLE IF NOT EXISTS donation_info (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) DEFAULT 'Donaciones y Aportes Parroquiales',
+  subtitle VARCHAR(255) DEFAULT 'Apoya a nuestra comunidad parroquial',
+  bank_name VARCHAR(100) NOT NULL,
+  account_type VARCHAR(50) DEFAULT 'Cuenta Corriente',
+  account_number VARCHAR(50) NOT NULL,
+  cci VARCHAR(50),
+  account_holder VARCHAR(255) NOT NULL,
+  purpose_title VARCHAR(255),
+  purpose_description TEXT,
+  purpose_image_url TEXT,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO donation_info (title, subtitle, bank_name, account_type, account_number, cci, account_holder, purpose_title, purpose_description, is_active) VALUES
+('Donaciones y Aportes Parroquiales', 'Apoya a nuestra comunidad parroquial', 'BCP', 'Cuenta Corriente', '21598690368035', '00221519869036803522', 'Parroquia Inmaculado Corazón de María', 'Tu Apoyo Marca la Diferencia', 'Tus donaciones nos permiten continuar con nuestra misión pastoral, mantener los servicios religiosos y apoyar a nuestra comunidad.', true);
+
+-- ============================================
 -- RESUMEN FINAL
 -- ============================================
 
 SELECT '✅ Schema DEFINITIVO creado exitosamente!' as mensaje;
-SELECT '📊 Total de tablas creadas: 24' as detalle;
+SELECT '📊 Total de tablas creadas: 27' as detalle;
 SELECT 
   '📋 Tablas creadas:' as lista,
   '1. site_config, 2. social_media, 3. banners, 4. home_services,' as t1,
@@ -656,4 +731,4 @@ SELECT
   '15. gallery_albums, 16. gallery_images, 17. gallery_submissions,' as t5,
   '18. admin_users, 19. mass_types, 20. mass_available_times,' as t6,
   '21. payment_methods, 22. mass_reservations, 23. contact_messages,' as t7,
-  '24. activity_logs' as t8;
+  '24. activity_logs, 25. page_headers, 26. welcome_slides, 27. donation_info' as t8;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,10 +13,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.corazondemariaarequipa.com";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://parroquiaicm.com"),
-  title: SITE_CONFIG.name,
-  description: SITE_CONFIG.description,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: SITE_CONFIG.name,
+    template: `%s | ${SITE_CONFIG.shortName}`,
+  },
+  description: "Los misioneros claretianos, hijos del Inmaculado Corazón de María te invitamos a ser parte de nuestra comunidad parroquial. Miraflores, Arequipa.",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: [
       { url: "/images/logos/logo-parroquia-new.png", type: "image/png" },
@@ -26,8 +34,10 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
+    siteName: SITE_CONFIG.name,
     title: SITE_CONFIG.name,
-    description: SITE_CONFIG.description,
+    description: "Los misioneros claretianos, hijos del Inmaculado Corazón de María te invitamos a ser parte de nuestra comunidad parroquial. Miraflores, Arequipa.",
+    url: siteUrl,
     images: [
       {
         url: "/images/logos/logo-parroquia-new.png",
@@ -38,6 +48,11 @@ export const metadata: Metadata = {
     ],
     locale: "es_PE",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_CONFIG.name,
+    description: "Los misioneros claretianos, hijos del Inmaculado Corazón de María te invitamos a ser parte de nuestra comunidad parroquial. Miraflores, Arequipa.",
   },
 };
 
@@ -52,6 +67,31 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Church",
+              "name": SITE_CONFIG.name,
+              "alternateName": ["Parroquia ICM", "Parroquia Inmaculado Corazón de María"],
+              "description": "Los misioneros claretianos, hijos del Inmaculado Corazón de María te invitamos a ser parte de nuestra comunidad parroquial. Miraflores, Arequipa.",
+              "url": siteUrl,
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": SITE_CONFIG.address,
+                "addressLocality": "Miraflores",
+                "addressRegion": "Arequipa",
+                "addressCountry": "PE"
+              },
+              "telephone": SITE_CONFIG.phone,
+              "sameAs": [
+                SOCIAL_LINKS.facebook,
+                SOCIAL_LINKS.instagram,
+              ].filter(url => url && url !== "#"),
+            }),
+          }}
+        />
         {children}
       </body>
     </html>

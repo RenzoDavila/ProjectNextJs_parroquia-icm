@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query } from '@/lib/db';
 
 export async function GET() {
@@ -29,6 +30,14 @@ export async function POST(request: Request) {
         body.is_active
       ]
     );
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({ success: true, data: result.rows[0] });
   } catch (error) {
     console.error('Error:', error);

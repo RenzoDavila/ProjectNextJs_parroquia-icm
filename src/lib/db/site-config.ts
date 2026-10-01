@@ -17,6 +17,7 @@ export type SocialLinksData = {
   facebook: string;
   youtube: string;
   instagram: string;
+  tiktok: string;
   facebookLive: string;
 };
 
@@ -66,6 +67,7 @@ export async function getSiteConfig(): Promise<{
       facebook: dbSocial.facebook || SOCIAL_LINKS.facebook,
       youtube: dbSocial.youtube || SOCIAL_LINKS.youtube,
       instagram: dbSocial.instagram || SOCIAL_LINKS.instagram,
+      tiktok: dbSocial.tiktok || SOCIAL_LINKS.tiktok || '#',
       facebookLive: SOCIAL_LINKS.facebookLive,
     };
 

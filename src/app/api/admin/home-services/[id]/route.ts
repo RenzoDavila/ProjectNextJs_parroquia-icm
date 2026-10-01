@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 
 type Params = { params: Promise<{ id: string }> };
@@ -72,6 +73,12 @@ export async function PUT(request: Request, { params }: Params) {
       );
     }
 
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Servicio actualizado exitosamente',
@@ -106,6 +113,12 @@ export async function DELETE(request: Request, { params }: Params) {
         { success: false, error: 'Servicio no encontrado' },
         { status: 404 }
       );
+    }
+
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
     }
 
     return NextResponse.json({

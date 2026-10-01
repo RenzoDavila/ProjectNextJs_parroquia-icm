@@ -23,13 +23,64 @@ export default function Header({
   siteConfig?: SiteConfigData;
   socialLinks?: SocialLinksData;
 }) {
-  const config = propConfig || SITE_CONFIG;
-  const social = propSocial || SOCIAL_LINKS;
+  const [config, setConfig] = useState<SiteConfigData>(propConfig || (SITE_CONFIG as any));
+  const [social, setSocial] = useState<SocialLinksData>(propSocial || SOCIAL_LINKS);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!propConfig) {
+      fetch('/api/settings')
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.settings) {
+            const s = data.settings;
+            setConfig(prev => ({
+              ...prev,
+              name: s.site_name || prev.name,
+              shortName: s.site_short_name || prev.shortName,
+              description: s.site_tagline ? `Administrada por los Misioneros Claretianos. ${s.site_tagline}` : prev.description,
+              phone: s.site_phone || prev.phone,
+              whatsapp: s.site_whatsapp || prev.whatsapp,
+              email: s.site_email || prev.email,
+              address: s.site_address || prev.address,
+              city: s.site_city || prev.city,
+            }));
+          }
+        })
+        .catch(() => {});
+    } else {
+      setConfig(propConfig);
+    }
+  }, [propConfig]);
+
+  useEffect(() => {
+    if (!propSocial) {
+      fetch('/api/social-media')
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && Array.isArray(data.data)) {
+            const map: Record<string, string> = {};
+            data.data.forEach((item: any) => {
+              map[item.platform] = item.url;
+            });
+            setSocial(prev => ({
+              ...prev,
+              facebook: map.facebook || prev.facebook,
+              youtube: map.youtube || prev.youtube,
+              instagram: map.instagram || prev.instagram,
+              tiktok: map.tiktok || prev.tiktok,
+            }));
+          }
+        })
+        .catch(() => {});
+    } else {
+      setSocial(propSocial);
+    }
+  }, [propSocial]);
 
   useEffect(() => {
     let ticking = false;

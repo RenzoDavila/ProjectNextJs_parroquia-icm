@@ -61,7 +61,7 @@ const navigationGroups: NavGroup[] = [
   {
     title: "Contenido",
     items: [
-      { name: "Contenido Home", href: "/admin/home-content", icon: Home },
+      { name: "Contenido de Páginas", href: "/admin/pages-content", icon: Home },
       { name: "Galería", href: "/admin/gallery", icon: Image },
       { name: "Banners", href: "/admin/banners", icon: FileText },
       { name: "Donaciones", href: "/admin/donation-info", icon: Heart },

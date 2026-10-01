@@ -2,13 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import PublicLayout from "@/components/layout/PublicLayout";
 import HeroSlider from "@/components/ui/HeroSlider";
+import WelcomeSlider from "@/components/ui/WelcomeSlider";
 import ServiceCard from "@/components/ui/ServiceCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import { SocialMediaSection } from "@/components/ui/SocialEmbed";
-import { EXTERNAL_LINKS, SITE_CONFIG } from "@/lib/constants";
+import { EXTERNAL_LINKS, SITE_CONFIG, PAYMENT_INFO } from "@/lib/constants";
 import { getHomePageData } from "@/lib/db/home-data";
 import { getSiteConfig } from "@/lib/db/site-config";
+import { getWelcomeSlides } from "@/lib/db/welcome-slides";
 
 export const revalidate = 300; // ISR cache de 5 minutos
 
@@ -44,7 +46,7 @@ const fallbackInterestPages = [
     id: 1,
     title: "Catequesis",
     image_url:
-      "https://images.unsplash.com/photo-1544776193-52f10d0f912c?w=400",
+      "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=400",
     link_url: "#",
   },
   {
@@ -83,9 +85,10 @@ const fallbackBanners = [
 ];
 
 export default async function HomePage() {
-  const [data, { siteConfig }] = await Promise.all([
+  const [data, { siteConfig }, welcomeSlides] = await Promise.all([
     getHomePageData(),
     getSiteConfig(),
+    getWelcomeSlides(),
   ]);
 
   const banners = data?.banners?.length ? data.banners : fallbackBanners;
@@ -94,14 +97,27 @@ export default async function HomePage() {
     ? data.interestPages
     : fallbackInterestPages;
   const pageContent = data?.pageContent;
-  const donationInfo = data?.donationInfo;
+  const donationInfo = data?.donationInfo || {
+    title: 'Apoya a Nuestra Parroquia',
+    subtitle: 'Tu aporte hace la diferencia',
+    bank_name: PAYMENT_INFO.banco,
+    account_type: 'Cuenta Corriente',
+    account_number: PAYMENT_INFO.cuenta,
+    cci: PAYMENT_INFO.cci,
+    account_holder: PAYMENT_INFO.titular,
+    is_active: true,
+  };
 
   return (
     <PublicLayout hasHero>
       <main>
+        {/* SEO: h1 oculto visualmente pero visible para Google */}
+        <h1 className="sr-only">
+          Parroquia del Inmaculado Corazón de María - Miraflores, Arequipa
+        </h1>
         <HeroSlider slides={banners} />
 
-        <section className="relative py-8 overflow-hidden h-screen w-full">
+        <section className="relative py-8 overflow-hidden min-h-[80vh] w-full flex items-center">
           <div className="absolute inset-0 z-0">
             <Image
               src="/images/bg/bienvenidos-bg.jpg"
@@ -114,152 +130,44 @@ export default async function HomePage() {
           </div>
 
           <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-4xl mx-auto text-center backdrop-blur-xl bg-white/20 rounded-3xl p-8 md:p-12 shadow-2xl border border-white/30">
-              <SectionHeading
-                title={pageContent?.welcome?.content.title || "Bienvenidos"}
-                subtitle={
-                  pageContent?.welcome?.content.subtitle ||
-                  "a nuestra parroquia"
-                }
-              />
-              <p className="text-lg text-white mb-8 font-medium drop-shadow-lg">
-                {siteConfig.description}
-              </p>
-              <p className="text-white/95 leading-relaxed drop-shadow-md">
-                {pageContent?.welcome?.content.description ||
-                  "Los misioneros claretianos, hijos del Inmaculado Corazón de María te invitamos a ser parte de nuestra comunidad parroquial. Aquí encontrarás un espacio de fe, oración y servicio al prójimo."}
-              </p>
-
-              <div className="relative mt-6 max-w-xs mx-auto">
-                <Image
-                  src={
-                    pageContent?.welcome?.image_url ||
-                    "/images/logos/logo-parroquia-new.png"
-                  }
-                  alt="Parroquia ICM"
-                  width={400}
-                  height={400}
-                  className="w-full h-auto rounded-lg shadow-xl"
-                />
-              </div>
+            <div className="max-w-4xl mx-auto backdrop-blur-xl bg-white/20 rounded-3xl p-8 md:p-12 shadow-2xl border border-white/30">
+              <WelcomeSlider slides={welcomeSlides} />
             </div>
           </div>
         </section>
 
-        {/* Sección de Donaciones */}
+
+
+        {/* Sección Donaciones Compacta */}
         {donationInfo && donationInfo.is_active && (
-          <section className="py-12 bg-gradient-to-br from-blue-50 to-indigo-50">
+          <section className="py-10 bg-gradient-to-r from-[#002F57] to-[#003d6b]">
             <div className="container mx-auto px-4">
-              <SectionHeading
-                title={donationInfo.title}
-                subtitle={donationInfo.subtitle}
-                centered
-              />
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12 max-w-6xl mx-auto">
-                {/* Card de Propósito */}
-                <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-                  <div className="relative h-64 bg-gradient-to-br from-blue-600 to-indigo-700">
-                    {donationInfo.purpose_image_url ? (
-                      <Image
-                        src={donationInfo.purpose_image_url}
-                        alt="Propósito de donaciones"
-                        fill
-                        className="object-cover opacity-80"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <svg
-                          className="w-32 h-32 text-white/30"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  </div>
-
-                  <div className="p-6">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                      {donationInfo.purpose_title ||
-                        "Tu Apoyo Marca la Diferencia"}
+              <div className="max-w-5xl mx-auto">
+                <div className="flex flex-col md:flex-row items-center gap-6">
+                  <div className="flex-shrink-0 text-center md:text-left">
+                    <h3 className="text-lg font-bold text-white">
+                      {donationInfo.title || 'Apoya a Nuestra Parroquia'}
                     </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      {donationInfo.purpose_description ||
-                        "Tus donaciones nos permiten continuar con nuestra misión pastoral, mantener los servicios religiosos y apoyar a nuestra comunidad."}
+                    <p className="text-sm text-white/70 mt-1">
+                      {donationInfo.subtitle || 'Tu aporte hace la diferencia'}
                     </p>
                   </div>
-                </div>
-
-                {/* Card de Datos Bancarios */}
-                <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-                  <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-2xl font-bold">Datos Bancarios</h3>
-                      <svg
-                        className="w-8 h-8"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-                        />
-                      </svg>
+                  <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/10">
+                      <span className="text-[10px] uppercase tracking-wider text-[#6DFFE5] font-semibold">Banco</span>
+                      <p className="text-white font-bold text-sm mt-0.5">{donationInfo.bank_name}</p>
                     </div>
-                    <p className="text-blue-100">
-                      Realiza tu donación de forma segura
-                    </p>
-                  </div>
-
-                  <div className="p-6 space-y-4">
-                    {/* Banco */}
-                    <div className="bg-blue-50 rounded-lg p-4">
-                      <p className="text-sm font-medium text-blue-900 mb-1">
-                        Banco
-                      </p>
-                      <p className="text-2xl font-bold text-blue-700">
-                        {donationInfo.bank_name}
-                      </p>
+                    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/10">
+                      <span className="text-[10px] uppercase tracking-wider text-[#6DFFE5] font-semibold">{donationInfo.account_type || 'Cuenta'}</span>
+                      <p className="text-white font-mono font-bold text-sm mt-0.5 select-all">{donationInfo.account_number}</p>
                     </div>
-
-                    {/* Número de Cuenta */}
-                    <div className="border-l-4 border-blue-500 pl-4">
-                      <p className="text-sm text-gray-600 mb-1">
-                        {donationInfo.account_type}
-                      </p>
-                      <p className="text-xl font-mono font-bold text-gray-900">
-                        {donationInfo.account_number}
-                      </p>
+                    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/10">
+                      <span className="text-[10px] uppercase tracking-wider text-[#6DFFE5] font-semibold">CCI</span>
+                      <p className="text-white font-mono font-bold text-sm mt-0.5 select-all">{donationInfo.cci}</p>
                     </div>
-
-                    {/* CCI */}
-                    <div className="border-l-4 border-indigo-500 pl-4">
-                      <p className="text-sm text-gray-600 mb-1">
-                        CCI (Código Interbancario)
-                      </p>
-                      <p className="text-xl font-mono font-bold text-gray-900">
-                        {donationInfo.cci}
-                      </p>
-                    </div>
-
-                    {/* Titular */}
-                    <div className="bg-gray-50 rounded-lg p-4 mt-4">
-                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
-                        Titular de la cuenta
-                      </p>
-                      <p className="text-lg font-semibold text-gray-900">
-                        {donationInfo.account_holder}
-                      </p>
+                    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/10">
+                      <span className="text-[10px] uppercase tracking-wider text-[#6DFFE5] font-semibold">Titular</span>
+                      <p className="text-white font-bold text-xs mt-0.5 leading-tight">{donationInfo.account_holder}</p>
                     </div>
                   </div>
                 </div>
@@ -267,27 +175,6 @@ export default async function HomePage() {
             </div>
           </section>
         )}
-
-        <section className="py-16 bg-gray-50">
-          <div className="container mx-auto px-4">
-            <SectionHeading
-              title="Estamos para lo que necesites"
-              subtitle=""
-              centered
-            />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-              {services.map((service: any) => (
-                <ServiceCard
-                  key={service.id}
-                  icon={service.icon}
-                  title={service.title}
-                  description={service.description}
-                  link={service.link_url}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">

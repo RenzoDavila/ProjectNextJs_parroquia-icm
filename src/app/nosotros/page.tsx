@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import ClientPublicLayout from "@/components/layout/ClientPublicLayout";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { Clock, MapPin, Phone, Mail, X } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -34,10 +35,25 @@ export default function NosotrosPage() {
   const [parishGroups, setParishGroups] = useState<ParishGroup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const [hero, setHero] = useState({ title: 'Nosotros', subtitle: 'Parroquia del Inmaculado Corazón de María', imageUrl: null as string | null });
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        // Fetch hero header
+        fetch('/api/page-headers?slug=nosotros')
+          .then(res => res.json())
+          .then(data => {
+            if (data.success && data.data) {
+              setHero({
+                title: data.data.title,
+                subtitle: data.data.subtitle,
+                imageUrl: data.data.image_url,
+              });
+            }
+          })
+          .catch(() => {});
+
         // Fetch team members
         const teamResponse = await fetch('/api/team');
         const teamData = await teamResponse.json();
@@ -64,20 +80,11 @@ export default function NosotrosPage() {
   return (
     <ClientPublicLayout>
       {/* Hero Banner */}
-      <section 
-        className="relative h-[300px] md:h-[400px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1548625149-fc4a29cf7092?q=80&w=2000')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Nosotros</h1>
-            <p className="text-lg md:text-xl">Parroquia del Inmaculado Corazón de María</p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={hero.title}
+        subtitle={hero.subtitle}
+        imageUrl={hero.imageUrl}
+      />
 
       {/* About Section */}
       <section className="py-16 bg-white">
@@ -171,7 +178,7 @@ export default function NosotrosPage() {
                     <img
                       src={member.image_url}
                       alt={member.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   </div>
                   <h3 className="text-lg font-semibold text-[#002F57]">{member.name}</h3>
@@ -206,7 +213,7 @@ export default function NosotrosPage() {
                   <img
                     src={selectedMember.image_url}
                     alt={selectedMember.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
                 <h2 className="text-2xl font-bold">{selectedMember.name}</h2>

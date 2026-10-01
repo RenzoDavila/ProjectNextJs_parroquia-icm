@@ -1,7 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { getPageHeader } from "@/lib/db/page-headers";
 import { FileText, Heart, Cross, Users, Calendar, CheckCircle } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -111,24 +113,17 @@ const marriageTypes = [
   },
 ];
 
-export default function ServiciosPage() {
+export default async function ServiciosPage() {
+  const hero = await getPageHeader('servicios');
+
   return (
     <PublicLayout>
       {/* Hero Banner */}
-      <section 
-        className="relative h-[300px] md:h-[400px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1544427920-c49ccfb85579?q=80&w=2000')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Servicios Sacramentales</h1>
-            <p className="text-lg md:text-xl">Bautismo y Matrimonio</p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={hero.title}
+        subtitle={hero.subtitle}
+        imageUrl={hero.imageUrl}
+      />
 
       {/* Intro Section */}
       <section className="py-12 bg-white">

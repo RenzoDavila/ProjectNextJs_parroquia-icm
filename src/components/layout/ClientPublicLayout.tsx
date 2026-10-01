@@ -2,6 +2,7 @@
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import MusicPlayer from "@/components/ui/MusicPlayer";
 
 /**
  * Client-only version of PublicLayout for pages that need "use client".
@@ -20,6 +21,7 @@ export default function ClientPublicLayout({
       <Header />
       <main className={`flex-grow ${!hasHero ? 'pt-[7.5rem]' : ''}`}>{children}</main>
       <Footer />
+      <MusicPlayer />
     </div>
   );
 }

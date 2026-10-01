@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query } from '@/lib/db';
 
 interface RouteParams {
@@ -23,6 +24,14 @@ export async function PUT(request: Request, { params }: RouteParams) {
         body.is_active, id
       ]
     );
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({ success: true, data: result.rows[0] });
   } catch (error) {
     console.error('Error:', error);
@@ -34,6 +43,14 @@ export async function DELETE(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     await query('DELETE FROM donation_info WHERE id = $1', [id]);
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error:', error);

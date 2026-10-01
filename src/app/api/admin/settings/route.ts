@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 import type { SiteConfig } from '@/lib/db/types';
 
@@ -77,6 +78,13 @@ export async function PUT(request: Request) {
       }
     }
 
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/contacto');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Configuración actualizada exitosamente',
@@ -119,6 +127,13 @@ export async function POST(request: Request) {
        RETURNING *`,
       [config_key, config_value || '', config_type || 'text', description || null]
     );
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/contacto');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
 
     return NextResponse.json({
       success: true,

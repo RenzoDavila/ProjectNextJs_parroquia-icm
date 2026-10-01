@@ -1,5 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import MusicPlayer from "@/components/ui/MusicPlayer";
 import { getSiteConfig } from "@/lib/db/site-config";
 
 export default async function PublicLayout({
@@ -16,6 +17,7 @@ export default async function PublicLayout({
       <Header siteConfig={siteConfig} socialLinks={socialLinks} />
       <main className={`flex-grow ${!hasHero ? 'pt-[7.5rem]' : ''}`}>{children}</main>
       <Footer siteConfig={siteConfig} socialLinks={socialLinks} />
+      <MusicPlayer />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { SITE_CONFIG, SOCIAL_LINKS, NAV_ITEMS } from "@/lib/constants";
+import { SITE_CONFIG, SOCIAL_LINKS, NAV_ITEMS, PAYMENT_INFO } from "@/lib/constants";
 import type { SiteConfigData, SocialLinksData } from "@/lib/db/site-config";
 import {
   Facebook,
@@ -12,6 +13,7 @@ import {
   Mail,
   MapPin,
   ChevronRight,
+  ChevronDown,
   Heart,
   ExternalLink,
 } from "lucide-react";
@@ -23,8 +25,88 @@ export default function Footer({
   siteConfig?: SiteConfigData;
   socialLinks?: SocialLinksData;
 }) {
-  const config = propConfig || SITE_CONFIG;
-  const social = propSocial || SOCIAL_LINKS;
+  const [config, setConfig] = useState<SiteConfigData>(propConfig || (SITE_CONFIG as any));
+  const [social, setSocial] = useState<SocialLinksData>(propSocial || SOCIAL_LINKS);
+  const [donationOpen, setDonationOpen] = useState(false);
+  const [donationInfo, setDonationInfo] = useState<any>(null);
+
+  useEffect(() => {
+    if (!propConfig) {
+      fetch('/api/settings')
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.settings) {
+            const s = data.settings;
+            setConfig(prev => ({
+              ...prev,
+              name: s.site_name || prev.name,
+              shortName: s.site_short_name || prev.shortName,
+              description: s.site_tagline ? `Administrada por los Misioneros Claretianos. ${s.site_tagline}` : prev.description,
+              phone: s.site_phone || prev.phone,
+              whatsapp: s.site_whatsapp || prev.whatsapp,
+              email: s.site_email || prev.email,
+              address: s.site_address || prev.address,
+              city: s.site_city || prev.city,
+            }));
+          }
+        })
+        .catch(() => {});
+    } else {
+      setConfig(propConfig);
+    }
+  }, [propConfig]);
+
+  useEffect(() => {
+    if (!propSocial) {
+      fetch('/api/social-media')
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && Array.isArray(data.data)) {
+            const map: Record<string, string> = {};
+            data.data.forEach((item: any) => {
+              map[item.platform] = item.url;
+            });
+            setSocial(prev => ({
+              ...prev,
+              facebook: map.facebook || prev.facebook,
+              youtube: map.youtube || prev.youtube,
+              instagram: map.instagram || prev.instagram,
+              tiktok: map.tiktok || prev.tiktok,
+            }));
+          }
+        })
+        .catch(() => {});
+    } else {
+      setSocial(propSocial);
+    }
+  }, [propSocial]);
+
+  useEffect(() => {
+    const fallbackDonation = {
+      title: 'Donaciones y Aportes Parroquiales',
+      subtitle: 'Apoya a nuestra comunidad parroquial',
+      bank_name: PAYMENT_INFO.banco,
+      account_type: 'Cuenta Corriente',
+      account_number: PAYMENT_INFO.cuenta,
+      cci: PAYMENT_INFO.cci,
+      account_holder: PAYMENT_INFO.titular,
+      is_active: true,
+    };
+
+    fetch('/api/donation-info')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && data.data.is_active) {
+          setDonationInfo(data.data);
+        } else {
+          setDonationInfo(fallbackDonation);
+        }
+      })
+      .catch(() => {
+        setDonationInfo(fallbackDonation);
+      });
+  }, []);
+
   return (
     <footer className="relative bg-gradient-to-b from-[#002F57] to-[#001d36] text-white overflow-hidden">
       {/* Decorative elements */}
@@ -206,6 +288,66 @@ export default function Footer({
             </div>
           </div>
         </div>
+
+        {/* Donation Accordion */}
+        {donationInfo && (
+          <div className="mt-8 pt-8 border-t border-white/10">
+            <button
+              onClick={() => setDonationOpen(!donationOpen)}
+              className="w-full flex items-center justify-between p-4 bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/10 text-left group"
+            >
+              <div className="flex items-center gap-3">
+                <span className="p-2 rounded-lg bg-[#49AE9C]/20 text-[#6DFFE5]">
+                  <Heart className="w-5 h-5" />
+                </span>
+                <div>
+                  <h4 className="text-base font-bold text-white group-hover:text-[#6DFFE5] transition-colors">
+                    {donationInfo.title || "Donaciones y Aportes Parroquiales"}
+                  </h4>
+                  <p className="text-xs text-gray-300">
+                    {donationInfo.subtitle || "Haz clic para ver los datos bancarios y formas de apoyo"}
+                  </p>
+                </div>
+              </div>
+              <ChevronDown
+                className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${
+                  donationOpen ? "rotate-180 text-[#6DFFE5]" : ""
+                }`}
+              />
+            </button>
+
+            {donationOpen && (
+              <div className="mt-4 p-5 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 animate-fadeIn">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                  <div className="bg-white/5 p-3 rounded-lg border border-white/5">
+                    <p className="text-xs text-[#6DFFE5] font-medium uppercase tracking-wider mb-1">Banco</p>
+                    <p className="font-semibold text-white text-base">{donationInfo.bank_name}</p>
+                  </div>
+                  <div className="bg-white/5 p-3 rounded-lg border border-white/5">
+                    <p className="text-xs text-[#6DFFE5] font-medium uppercase tracking-wider mb-1">
+                      {donationInfo.account_type || "Nº de Cuenta"}
+                    </p>
+                    <p className="font-mono font-semibold text-white text-base select-all">
+                      {donationInfo.account_number}
+                    </p>
+                  </div>
+                  <div className="bg-white/5 p-3 rounded-lg border border-white/5">
+                    <p className="text-xs text-[#6DFFE5] font-medium uppercase tracking-wider mb-1">CCI (Interbancario)</p>
+                    <p className="font-mono font-semibold text-white text-base select-all">
+                      {donationInfo.cci}
+                    </p>
+                  </div>
+                  <div className="bg-white/5 p-3 rounded-lg border border-white/5">
+                    <p className="text-xs text-[#6DFFE5] font-medium uppercase tracking-wider mb-1">Titular</p>
+                    <p className="font-semibold text-white text-base truncate" title={donationInfo.account_holder}>
+                      {donationInfo.account_holder}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Copyright */}

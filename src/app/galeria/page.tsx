@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import ClientPublicLayout from "@/components/layout/ClientPublicLayout";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { Calendar, ChevronDown, X } from "lucide-react";
 
@@ -87,6 +88,18 @@ export default function GaleriaPage() {
   const [selectedYear, setSelectedYear] = useState<number>(2024);
   const [selectedEvent, setSelectedEvent] = useState<GalleryEvent | null>(null);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [hero, setHero] = useState({ title: 'Galería de Fotos', subtitle: 'Momentos especiales de nuestra comunidad', imageUrl: null as string | null });
+
+  useEffect(() => {
+    fetch('/api/page-headers?slug=galeria')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          setHero({ title: data.data.title, subtitle: data.data.subtitle, imageUrl: data.data.image_url });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const years = Object.keys(galleryData).map(Number).sort((a, b) => b - a);
   const events = galleryData[selectedYear as keyof typeof galleryData] || [];
@@ -94,20 +107,11 @@ export default function GaleriaPage() {
   return (
     <ClientPublicLayout>
       {/* Hero Banner */}
-      <section 
-        className="relative h-[300px] md:h-[400px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=2000')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Galería de Fotos</h1>
-            <p className="text-lg md:text-xl">Momentos especiales de nuestra comunidad</p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={hero.title}
+        subtitle={hero.subtitle}
+        imageUrl={hero.imageUrl}
+      />
 
       {/* Year Filter */}
       <section className="py-8 bg-white border-b">

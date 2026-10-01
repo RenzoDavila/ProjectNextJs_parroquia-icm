@@ -81,13 +81,13 @@ export default function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSlid
                   }`}
                 />
                 
-                <h3
-                  className={`text-xl md:text-2xl lg:text-3xl text-[#6DFFE5] mb-3 font-light tracking-wide transform transition-all duration-700 delay-200 ${
+                <span
+                  className={`block text-xl md:text-2xl lg:text-3xl text-[#6DFFE5] mb-3 font-light tracking-wide transform transition-all duration-700 delay-200 ${
                     index === currentSlide ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
                   }`}
                 >
                   {slide.title}
-                </h3>
+                </span>
                 <h2
                   className={`text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight text-shadow-lg transform transition-all duration-700 delay-300 ${
                     index === currentSlide ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"

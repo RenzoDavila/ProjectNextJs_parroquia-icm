@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, Mail, Clock, Send, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, Loader2, CheckCircle, AlertCircle, MessageCircle } from "lucide-react";
 
 type ContactFormProps = {
   siteConfig: {
     phone: string;
     email: string;
     address: string;
+    city?: string;
+    whatsapp?: string;
   };
 };
 
@@ -68,22 +70,6 @@ export default function ContactForm({ siteConfig }: ContactFormProps) {
 
   return (
     <>
-      {/* Hero Banner */}
-      <section 
-        className="relative h-[300px] md:h-[400px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1548625149-fc4a29cf7092?q=80&w=2000')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 h-full flex items-center justify-center">
-          <div className="text-center text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Contáctanos</h1>
-            <p className="text-lg md:text-xl">Estamos aquí para ayudarte</p>
-          </div>
-        </div>
-      </section>
-
       {/* Contact Info & Form Section */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -101,7 +87,9 @@ export default function ContactForm({ siteConfig }: ContactFormProps) {
                   <div className="ml-4">
                     <h3 className="font-semibold text-[#002F57] mb-1">Dirección</h3>
                     <p className="text-gray-600">{siteConfig.address}</p>
-                    <p className="text-gray-500 text-sm">Miraflores, Arequipa - Perú</p>
+                    {siteConfig.city && (
+                      <p className="text-gray-500 text-sm">{siteConfig.city}</p>
+                    )}
                   </div>
                 </div>
 
@@ -120,6 +108,26 @@ export default function ContactForm({ siteConfig }: ContactFormProps) {
                     </a>
                   </div>
                 </div>
+
+                {/* WhatsApp */}
+                {siteConfig.whatsapp && (
+                  <div className="flex items-start">
+                    <div className="w-12 h-12 bg-[#002F57] rounded-full flex items-center justify-center flex-shrink-0">
+                      <MessageCircle className="w-6 h-6 text-[#6DFFE5]" />
+                    </div>
+                    <div className="ml-4">
+                      <h3 className="font-semibold text-[#002F57] mb-1">WhatsApp</h3>
+                      <a 
+                        href={`https://wa.me/51${siteConfig.whatsapp.replace(/\D/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-600 hover:text-green-600 transition-colors"
+                      >
+                        {siteConfig.whatsapp}
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* Email */}
                 <div className="flex items-start">
