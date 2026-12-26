@@ -41,7 +41,7 @@ export default function NosotrosPage() {
     const fetchData = async () => {
       try {
         // Fetch hero header
-        fetch('/api/page-headers?slug=nosotros')
+        fetch('/api/page-headers?slug=nosotros', { cache: 'no-store' })
           .then(res => res.json())
           .then(data => {
             if (data.success && data.data) {

@@ -4,7 +4,7 @@ import ContactForm from "@/components/ui/ContactForm";
 import { getSiteConfig } from "@/lib/db/site-config";
 import { getPageHeader } from "@/lib/db/page-headers";
 
-export const revalidate = 300; // ISR cache de 5 minutos
+export const dynamic = 'force-dynamic';
 
 export default async function ContactoPage() {
   const { siteConfig } = await getSiteConfig();

@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, X, Save, Image, FolderOpen, Eye, Upload } from 'lucide-react';
+import { Plus, Edit, Trash2, X, Save, Image, FolderOpen, Upload } from 'lucide-react';
 
 type Album = {
   id: number;
+  year: number;
   title: string;
   description: string;
   cover_image_url: string;
-  event_date: string;
+  date_event: string | null;
   display_order: number;
   is_active: boolean;
   image_count?: number;
@@ -24,10 +25,11 @@ type GalleryImage = {
 };
 
 const emptyAlbum: Omit<Album, 'id'> = {
+  year: new Date().getFullYear(),
   title: '',
   description: '',
   cover_image_url: '',
-  event_date: '',
+  date_event: null,
   display_order: 1,
   is_active: true,
 };
@@ -93,10 +95,11 @@ export default function GalleryPage() {
     e.stopPropagation();
     setEditingAlbum(album);
     setFormData({
+      year: album.year,
       title: album.title,
       description: album.description || '',
       cover_image_url: album.cover_image_url || '',
-      event_date: album.event_date || '',
+      date_event: album.date_event?.slice(0, 10) || null,
       display_order: album.display_order,
       is_active: album.is_active,
     });
@@ -109,10 +112,20 @@ export default function GalleryPage() {
 
     try {
       const url = editingAlbum ? `/api/admin/gallery/albums/${editingAlbum.id}` : '/api/admin/gallery/albums';
+      const eventDate = formData.date_event;
+      const [year, month, day] = eventDate
+        ? eventDate.split('-').map(Number)
+        : [formData.year, null, null];
       const response = await fetch(url, {
         method: editingAlbum ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          year,
+          month,
+          day,
+          date_event: eventDate || null,
+        }),
       });
 
       if (response.ok) {
@@ -154,11 +167,12 @@ export default function GalleryPage() {
     setIsSaving(true);
 
     try {
-      const response = await fetch(`/api/admin/gallery/albums/${selectedAlbum.id}/images`, {
+      const response = await fetch('/api/admin/gallery/images', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...imageFormData,
+          album_id: selectedAlbum.id,
           display_order: images.length + 1,
         }),
       });
@@ -167,9 +181,13 @@ export default function GalleryPage() {
         fetchImages(selectedAlbum.id);
         setIsImageModalOpen(false);
         setImageFormData({ image_url: '', title: '', description: '' });
+      } else {
+        const error = await response.json();
+        alert(error.error || error.message || 'Error al agregar la imagen');
       }
     } catch (error) {
       console.error('Error:', error);
+      alert('Error al agregar la imagen');
     } finally {
       setIsSaving(false);
     }
@@ -346,7 +364,7 @@ export default function GalleryPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Fecha del Evento</label>
-                  <input type="date" value={formData.event_date} onChange={(e) => setFormData({ ...formData, event_date: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                  <input type="date" value={formData.date_event?.slice(0, 10) || ''} onChange={(e) => setFormData({ ...formData, date_event: e.target.value || null })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Orden</label>

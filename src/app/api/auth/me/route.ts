@@ -5,10 +5,10 @@ import { AUTH_CONFIG } from '@/lib/constants';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+    const COOKIE_NAME = AUTH_CONFIG.COOKIE_NAME;
+    const JWT_SECRET = AUTH_CONFIG.JWT_SECRET;
+
     try {
-        const COOKIE_NAME = AUTH_CONFIG.COOKIE_NAME;
-        const JWT_SECRET = AUTH_CONFIG.JWT_SECRET;
-        
         // Obtener token de la cookie
         const token = request.cookies.get(COOKIE_NAME)?.value;
 
@@ -38,9 +38,11 @@ export async function GET(request: NextRequest) {
         });
     } catch (error) {
         console.error('Error verificando token:', error);
-        return NextResponse.json(
+        const response = NextResponse.json(
             { success: false, error: 'Token inválido' },
             { status: 401 }
         );
+        response.cookies.delete(COOKIE_NAME);
+        return response;
     }
 }

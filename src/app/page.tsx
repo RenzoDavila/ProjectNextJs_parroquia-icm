@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import PublicLayout from "@/components/layout/PublicLayout";
 import HeroSlider from "@/components/ui/HeroSlider";
 import WelcomeSlider from "@/components/ui/WelcomeSlider";
+import ResilientImage from "@/components/ui/ResilientImage";
 import ServiceCard from "@/components/ui/ServiceCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
@@ -10,9 +10,10 @@ import { SocialMediaSection } from "@/components/ui/SocialEmbed";
 import { EXTERNAL_LINKS, SITE_CONFIG, PAYMENT_INFO } from "@/lib/constants";
 import { getHomePageData } from "@/lib/db/home-data";
 import { getSiteConfig } from "@/lib/db/site-config";
+import { getPublicSiteSettings } from "@/lib/db/site-settings";
 import { getWelcomeSlides } from "@/lib/db/welcome-slides";
 
-export const revalidate = 300; // ISR cache de 5 minutos
+export const dynamic = 'force-dynamic';
 
 // Datos de fallback (si la DB falla o está vacía)
 const fallbackServices = [
@@ -85,10 +86,11 @@ const fallbackBanners = [
 ];
 
 export default async function HomePage() {
-  const [data, { siteConfig }, welcomeSlides] = await Promise.all([
+  const [data, { siteConfig }, welcomeSlides, publicSettings] = await Promise.all([
     getHomePageData(),
     getSiteConfig(),
     getWelcomeSlides(),
+    getPublicSiteSettings(),
   ]);
 
   const banners = data?.banners?.length ? data.banners : fallbackBanners;
@@ -119,10 +121,11 @@ export default async function HomePage() {
 
         <section className="relative py-8 overflow-hidden min-h-[80vh] w-full flex items-center">
           <div className="absolute inset-0 z-0">
-            <Image
-              src="/images/bg/bienvenidos-bg.jpg"
+            <ResilientImage
+              src={publicSettings.homeSliderBackgroundUrl || "/images/bg/bienvenidos-bg.jpg"}
               alt="Fondo Bienvenidos"
               fill
+              sizes="100vw"
               className="object-cover"
               priority
             />
@@ -192,10 +195,11 @@ export default async function HomePage() {
         <section className="relative py-24 overflow-hidden">
           {/* Fondo con Parallax */}
           <div className="absolute inset-0 z-0">
-            <Image
+            <ResilientImage
               src="/images/bg/gallery-bg.jpg"
               alt="Galería de fotos"
               fill
+              sizes="100vw"
               className="object-cover"
               style={{ transform: "scale(1.1)" }}
             />
@@ -294,13 +298,14 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="relative h-64 md:h-80 rounded-lg overflow-hidden shadow-xl">
-                <Image
+                <ResilientImage
                   src={
                     pageContent?.pastoralJuvenil?.image_url ||
                     "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600"
                   }
                   alt="Pastoral Juvenil"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
               </div>
@@ -312,10 +317,11 @@ export default async function HomePage() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="order-2 lg:order-1 relative h-64 md:h-80 rounded-lg overflow-hidden shadow-xl">
-                <Image
+                <ResilientImage
                   src={"/images/home/misioneros.jpg"}
                   alt="Provincia Perú-Bolivia MSC"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
               </div>
@@ -364,10 +370,11 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className="group relative h-40 rounded-lg overflow-hidden shadow-lg"
                 >
-                  <Image
-                    src={page.image_url}
+                  <ResilientImage
+                    src={page.image_url || "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=400"}
                     alt={page.title}
                     fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

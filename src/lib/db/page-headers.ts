@@ -5,7 +5,7 @@ const DEFAULT_HEADERS: Record<string, { title: string; subtitle: string; imageUr
   servicios: {
     title: 'Servicios Sacramentales',
     subtitle: 'Bautismo y Matrimonio',
-    imageUrl: '/images/bg/servicios-hero.jpg',
+    imageUrl: '/images/bg/servicios-hero.jpeg',
   },
   nosotros: {
     title: 'Nosotros',

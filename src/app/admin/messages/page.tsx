@@ -23,6 +23,10 @@ export default function MessagesPage() {
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
 
   useEffect(() => {
+    const requestedStatus = new URLSearchParams(window.location.search).get('status');
+    if (requestedStatus === 'unread' || requestedStatus === 'read') {
+      setStatusFilter(requestedStatus);
+    }
     fetchMessages();
   }, []);
 
@@ -43,7 +47,7 @@ export default function MessagesPage() {
   const markAsRead = async (id: number) => {
     try {
       const response = await fetch(`/api/admin/messages/${id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'read' }),
       });

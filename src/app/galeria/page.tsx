@@ -91,7 +91,7 @@ export default function GaleriaPage() {
   const [hero, setHero] = useState({ title: 'Galería de Fotos', subtitle: 'Momentos especiales de nuestra comunidad', imageUrl: null as string | null });
 
   useEffect(() => {
-    fetch('/api/page-headers?slug=galeria')
+    fetch('/api/page-headers?slug=galeria', { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data) {

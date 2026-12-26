@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/images/logos/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/images/logos/logo-parroquia-new.png", type: "image/png" },
     ],
     apple: [

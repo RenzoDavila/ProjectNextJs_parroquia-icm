@@ -657,7 +657,7 @@ CREATE TABLE page_headers (
 );
 
 INSERT INTO page_headers (page_slug, title, subtitle, image_url) VALUES
-('servicios', 'Servicios Sacramentales', 'Bautismo y Matrimonio', '/images/bg/servicios-hero.jpg'),
+('servicios', 'Servicios Sacramentales', 'Bautismo y Matrimonio', '/images/bg/servicios-hero.jpeg'),
 ('nosotros', 'Nosotros', 'Parroquia del Inmaculado Corazón de María', NULL),
 ('horarios', 'Horarios', 'Misas, Secretaría y Atención Pastoral', NULL),
 ('galeria', 'Galería de Fotos', 'Momentos especiales de nuestra comunidad', NULL),
@@ -673,6 +673,7 @@ CREATE TABLE welcome_slides (
   id SERIAL PRIMARY KEY,
   title VARCHAR(255) NOT NULL,
   description TEXT,
+  image_url TEXT,
   icon VARCHAR(50) DEFAULT 'info',
   link_url VARCHAR(255) DEFAULT '#',
   link_text VARCHAR(100) DEFAULT 'Ver más',

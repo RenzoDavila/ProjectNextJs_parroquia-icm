@@ -1,0 +1,203 @@
+{
+  "planHash": "c3e53b7da4a0127c8ab3b06c842401788e5be891f11c2c9a11c0de703e39006d",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-24T00:51:50.3028237Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E parroquia-icm-nextjs@0.1.0 build\r\n\u003E next build\r\n\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n   \u25B2 Next.js 16.0.10 (Turbopack)\r\n   - Environments: .env.local\r\n\r\n \u26A0 The \u0022middleware\u0022 file convention is deprecated. Please use \u0022proxy\u0022 instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy\r\n   Creating an optimized production build ...\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n \u2713 Compiled successfully in 16.9s\r\n   Running TypeScript ...\r\n   Collecting page data using 7 workers ...\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n   Generating static pages using 7 workers (0/62) ...\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n   Generating static pages using 7 workers (15/62) \r\n   Generating static pages using 7 workers (30/62) \r\n   Generating static pages using 7 workers (46/62) \r\n \u2713 Generating static pages using 7 workers (62/62) in 3.3s\r\n   Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u0192 /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /admin\r\n\u251C \u25CB /admin/banners\r\n\u251C \u25CB /admin/donation-info\r\n\u251C \u25CB /admin/gallery\r\n\u251C \u25CB /admin/home-content\r\n\u251C \u25CB /admin/login\r\n\u251C \u25CB /admin/mass-times\r\n\u251C \u25CB /admin/messages\r\n\u251C \u25CB /admin/pages\r\n\u251C \u25CB /admin/pages-content\r\n\u251C \u25CB /admin/parish-groups\r\n\u251C \u25CB /admin/reservations\r\n\u251C \u25CB /admin/settings\r\n\u251C \u25CB /admin/social-media\r\n\u251C \u25CB /admin/team\r\n\u251C \u25CB /admin/users\r\n\u251C \u0192 /api/admin/banners\r\n\u251C \u0192 /api/admin/banners/[id]\r\n\u251C \u0192 /api/admin/donation-info\r\n\u251C \u0192 /api/admin/donation-info/[id]\r\n\u251C \u0192 /api/admin/gallery/albums\r\n\u251C \u0192 /api/admin/gallery/albums/[id]\r\n\u251C \u0192 /api/admin/gallery/images\r\n\u251C \u0192 /api/admin/gallery/images/[id]\r\n\u251C \u0192 /api/admin/home-services\r\n\u251C \u0192 /api/admin/home-services/[id]\r\n\u251C \u0192 /api/admin/interest-pages\r\n\u251C \u0192 /api/admin/interest-pages/[id]\r\n\u251C \u0192 /api/admin/mass-pricing\r\n\u251C \u0192 /api/admin/mass-pricing/[id]\r\n\u251C \u0192 /api/admin/mass-times\r\n\u251C \u0192 /api/admin/mass-times/[id]\r\n\u251C \u0192 /api/admin/messages\r\n\u251C \u0192 /api/admin/messages/[id]\r\n\u251C \u0192 /api/admin/page-headers\r\n\u251C \u0192 /api/admin/parish-groups\r\n\u251C \u0192 /api/admin/parish-groups/[id]\r\n\u251C \u0192 /api/admin/reservations\r\n\u251C \u0192 /api/admin/reservations/[id]\r\n\u251C \u0192 /api/admin/settings\r\n\u251C \u0192 /api/admin/social-media\r\n\u251C \u0192 /api/admin/social-media/[id]\r\n\u251C \u0192 /api/admin/stats\r\n\u251C \u0192 /api/admin/team\r\n\u251C \u0192 /api/admin/team/[id]\r\n\u251C \u0192 /api/admin/users\r\n\u251C \u0192 /api/admin/users/[id]\r\n\u251C \u0192 /api/admin/welcome-slides\r\n\u251C \n\u2026[truncated]",
+        "durationMs": 48878
+      },
+      {
+        "name": "typescript-check",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 7235
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E parroquia-icm-nextjs@0.1.0 test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v5.1.2 D:/DESARROLLO/Parroquia/ProjectNextJs_parroquia-icm\r\n\r\n\r\n Test Files  1 passed (1)\r\n      Tests  9 passed (9)\r\n   Start at  19:51:28\r\n   Duration  5.07s (tests 99%, import 1%)\r\n\r\n",
+        "durationMs": 6810,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 9,
+          "testsPassed": 9,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\r\n\u003E parroquia-icm-nextjs@0.1.0 lint\r\n\u003E eslint --ignore-pattern .next-dev/**\r\n\r\n[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: \u0060npm i baseline-browser-mapping@latest -D\u0060\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\.github\\modernize\\.runtime\\agent-hooks\\guardModernizeDelegation.mjs\r\n    1:8   warning  \u0027crypto\u0027 is defined but never used               @typescript-eslint/no-unused-vars\r\n  214:10  warning  \u0027serializedToolInput\u0027 is defined but never used  @typescript-eslint/no-unused-vars\r\n  225:44  warning  \u0027toolInput\u0027 is defined but never used            @typescript-eslint/no-unused-vars\r\n  426:43  warning  \u0027payload\u0027 is defined but never used              @typescript-eslint/no-unused-vars\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\server.js\r\n  1:26  error  A \u0060require()\u0060 style import is forbidden  @typescript-eslint/no-require-imports\r\n  2:19  error  A \u0060require()\u0060 style import is forbidden  @typescript-eslint/no-require-imports\r\n  3:14  error  A \u0060require()\u0060 style import is forbidden  @typescript-eslint/no-require-imports\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\src\\app\\admin\\banners\\page.tsx\r\n  194:19  warning  Using \u0060\u003Cimg\u003E\u0060 could result in slower LCP and higher bandwidth. Consider using \u0060\u003CImage /\u003E\u0060 from \u0060next/image\u0060 or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element\r\n  307:23  warning  Using \u0060\u003Cimg\u003E\u0060 could result in slower LCP and higher bandwidth. Consider using \u0060\u003CImage /\u003E\u0060 from \u0060next/image\u0060 or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\src\\app\\admin\\donation-info\\page.tsx\r\n  188:21  warning  Using \u0060\u003Cimg\u003E\u0060 could result in slower LCP and higher bandwidth. Consider using \u0060\u003CImage /\u003E\u0060 from \u0060next/image\u0060 or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\src\\app\\admin\\gallery\\page.tsx\r\n  257:21  warning  Using \u0060\u003Cimg\u003E\u0060 could result in slower LCP and higher bandwidth. Consider using \u0060\u003CImage /\u003E\u0060 from \u0060next/image\u0060 or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element\r\n  274:23  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                              jsx-a11y/alt-text\r\n  308:19  warning  Using \u0060\u003Cimg\u003E\u0060 could result in slower LCP and higher bandwidth. Consider using \u0060\u003CImage /\u003E\u0060 from \u0060next/image\u0060 or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element\r\n  321:13  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                              jsx-a11y/alt-text\r\n\r\nD:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm\\src\\app\\admin\\pages-content\\page.tsx\r\n     6:27  warning  \u0027Eye\u0027 is defined but never used                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars\n\u2026[truncated]",
+        "durationMs": 17051
+      }
+    ],
+    "executions": [
+      {
+        "source": "devServer",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--port",
+          "3011"
+        ],
+        "cwd": "D:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm",
+        "env": {
+          "NEXT_DIST_DIR": ".next-dev"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v22.23.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.8",
+        "cleanup": {
+          "RootProcessId": 40064,
+          "Completed": true,
+          "ProcessesObserved": 14,
+          "ProcessesTerminated": 7,
+          "Failure": null
+        }
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v22.23.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.8",
+        "cleanup": {
+          "RootProcessId": 47332,
+          "Completed": true,
+          "ProcessesObserved": 29,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "typescript-check",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npx.CMD",
+        "args": [
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "D:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": null,
+        "nodeVersion": null,
+        "packageManager": null,
+        "packageManagerExecutable": null,
+        "packageManagerVersion": null,
+        "cleanup": {
+          "RootProcessId": 58112,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm",
+        "env": {
+          "TEST_BASE_URL": "http://localhost:3011/"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v22.23.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.8",
+        "cleanup": {
+          "RootProcessId": 52476,
+          "Completed": true,
+          "ProcessesObserved": 9,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "lint",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "lint",
+          "--",
+          "--ignore-pattern",
+          ".next-dev/**"
+        ],
+        "cwd": "D:\\DESARROLLO\\Parroquia\\ProjectNextJs_parroquia-icm",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\nvm4w\\nodejs\\node.EXE",
+        "nodeVersion": "v22.23.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\nvm4w\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.8",
+        "cleanup": {
+          "RootProcessId": 57848,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

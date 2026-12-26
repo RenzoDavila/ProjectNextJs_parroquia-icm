@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 
 interface RouteParams {
@@ -71,6 +72,13 @@ export async function PUT(request: Request, { params }: RouteParams) {
       );
     }
 
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Red social actualizada exitosamente',
@@ -104,6 +112,13 @@ export async function DELETE(request: Request, { params }: RouteParams) {
         { success: false, error: 'Red social no encontrada' },
         { status: 404 }
       );
+    }
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
     }
 
     return NextResponse.json({

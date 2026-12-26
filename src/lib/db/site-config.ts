@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { query } from '@/lib/db/postgres';
 import { SITE_CONFIG, SOCIAL_LINKS } from '@/lib/constants';
 
@@ -25,10 +26,10 @@ export type SocialLinksData = {
  * Fetch site configuration from the database with fallback to constants.
  * Uses the site_config table entries and social_media table.
  */
-export async function getSiteConfig(): Promise<{
+export const getSiteConfig = cache(async (): Promise<{
   siteConfig: SiteConfigData;
   socialLinks: SocialLinksData;
-}> {
+}> => {
   try {
     const [configRes, socialRes] = await Promise.all([
       query(`SELECT config_key, config_value FROM site_config`),
@@ -80,4 +81,4 @@ export async function getSiteConfig(): Promise<{
       socialLinks: { ...SOCIAL_LINKS },
     };
   }
-}
+});

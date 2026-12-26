@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Eye, X, Check, Clock, XCircle, Search, Filter, Calendar, User, Phone, Mail, ChevronDown, DollarSign, FileCheck } from 'lucide-react';
+import { Eye, X, Search, Filter, Calendar, User, Phone, Mail, DollarSign, FileCheck } from 'lucide-react';
 
 type Reservation = {
   id: number;
@@ -57,6 +57,10 @@ export default function ReservationsPage() {
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
+    const requestedStatus = new URLSearchParams(window.location.search).get('status');
+    if (requestedStatus && Object.prototype.hasOwnProperty.call(statusLabels, requestedStatus)) {
+      setStatusFilter(requestedStatus);
+    }
     fetchReservations();
   }, []);
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import ResilientImage from '@/components/ui/ResilientImage';
 import { 
   Clock, Church, Phone, CalendarDays, ImageIcon, Users, 
   Heart, BookOpen, Info, Mail, Music, Star, Home, MapPin,
@@ -12,6 +13,7 @@ interface Slide {
   id: number;
   title: string;
   description: string;
+  image_url?: string | null;
   icon: string;
   link_url: string;
   link_text: string;
@@ -74,18 +76,35 @@ export default function WelcomeSlider({ slides }: WelcomeSliderProps) {
         {slides.map((slide) => {
           const IconComponent = iconMap[slide.icon] || Info;
           return (
-            <div key={slide.id} className="w-full flex-shrink-0 px-4 md:px-8 pt-6 pb-16 text-center flex flex-col items-center justify-center min-h-[300px]">
-              <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white/10 border border-white/20 shadow-sm">
-                <IconComponent className="w-10 h-10 text-white" />
+            <div
+              key={slide.id}
+              className="relative isolate w-full min-h-[300px] flex-shrink-0 overflow-hidden rounded-3xl bg-transparent"
+            >
+              {slide.image_url && (
+                <div className="absolute inset-0 z-0">
+                  <ResilientImage
+                    src={slide.image_url}
+                    alt={`Imagen de ${slide.title}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <div className="absolute inset-0 z-10 bg-gradient-to-b from-slate-950/60 to-slate-950/75" />
+              <div className="relative z-20 flex min-h-[300px] w-full flex-col items-center justify-center px-14 pt-6 pb-16 text-center sm:px-16 md:px-20">
+                <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white/10 border border-white/20 shadow-sm">
+                  <IconComponent className="w-10 h-10 text-white" />
+                </div>
+                <h2 className="text-white font-bold text-2xl md:text-3xl mb-3 drop-shadow-md">{slide.title}</h2>
+                <p className="text-white/90 max-w-lg mx-auto mb-6 text-base md:text-lg leading-relaxed">{slide.description}</p>
+                <Link 
+                  href={slide.link_url}
+                  className="inline-block px-8 py-3 rounded-full border-2 border-white/40 bg-white/20 text-white font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300 shadow-md hover:scale-105 active:scale-95 mb-2"
+                >
+                  {slide.link_text}
+                </Link>
               </div>
-              <h2 className="text-white font-bold text-2xl md:text-3xl mb-3 drop-shadow-md">{slide.title}</h2>
-              <p className="text-white/90 max-w-lg mx-auto mb-6 text-base md:text-lg leading-relaxed">{slide.description}</p>
-              <Link 
-                href={slide.link_url}
-                className="inline-block px-8 py-3 rounded-full border-2 border-white/40 bg-white/20 text-white font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300 shadow-md hover:scale-105 active:scale-95 mb-2"
-              >
-                {slide.link_text}
-              </Link>
             </div>
           );
         })}

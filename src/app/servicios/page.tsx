@@ -6,6 +6,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { getPageHeader } from "@/lib/db/page-headers";
 import { FileText, Heart, Cross, Users, Calendar, CheckCircle } from "lucide-react";
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: "Servicios",
   description: "Servicios sacramentales de la parroquia: Bautismo y Matrimonio",

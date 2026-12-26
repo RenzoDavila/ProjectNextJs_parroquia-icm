@@ -17,7 +17,6 @@ const DAY_TYPES = [
   { value: 'weekdays', label: 'Días de Semana (Lun-Vie)' },
   { value: 'saturdays', label: 'Sábados' },
   { value: 'sundays', label: 'Domingos' },
-  { value: 'holidays', label: 'Días Festivos' },
 ];
 
 const emptyMassTime: Omit<MassTime, 'id'> = {
@@ -68,7 +67,7 @@ export default function MassTimesPage() {
       day_type: massTime.day_type,
       time: massTime.time,
       location: massTime.location || '',
-      max_reservations: massTime.max_reservations || 1,
+      max_reservations: massTime.max_reservations ?? 1,
       display_order: massTime.display_order,
       is_active: massTime.is_active,
     });
@@ -129,10 +128,6 @@ export default function MassTimesPage() {
     } catch (error) {
       console.error('Error:', error);
     }
-  };
-
-  const getDayTypeLabel = (dayType: string) => {
-    return DAY_TYPES.find(d => d.value === dayType)?.label || dayType;
   };
 
   const filteredMassTimes = filterDayType === 'all' 

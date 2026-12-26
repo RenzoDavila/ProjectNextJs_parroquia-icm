@@ -3,8 +3,21 @@
 // especially in standalone mode where Next.js may not auto-load it.
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    // Only load dotenv in the Node.js runtime (not Edge)
-    const dotenv = await import('dotenv');
-    dotenv.config();
+    const [{ default: dotenv }, { existsSync }, { resolve }] = await Promise.all([
+      import('dotenv'),
+      import('fs'),
+      import('path'),
+    ]);
+    const envFile = process.env.NODE_ENV === 'production'
+      ? '.env.production'
+      : '.env.local';
+    const envPath = resolve(process.cwd(), envFile);
+
+    if (existsSync(envPath)) {
+      const result = dotenv.config({ path: envPath });
+      if (result.error) {
+        throw result.error;
+      }
+    }
   }
 }

@@ -51,7 +51,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { day_type, time, location, max_reservations, display_order } = body;
+    const { day_type, time, location, max_reservations, display_order, is_active } = body;
 
     // Validaciones
     if (!day_type || !time) {
@@ -76,14 +76,15 @@ export async function POST(request: NextRequest) {
         max_reservations,
         display_order,
         is_active
-      ) VALUES ($1, $2, $3, $4, $5, true)
+      ) VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING id
     `, [
       day_type,
       time,
       location || 'Parroquia',
-      max_reservations || 1,
-      display_order || 0,
+      max_reservations ?? 1,
+      display_order ?? 0,
+      is_active ?? true,
     ]);
 
     return NextResponse.json({

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { query, handleDbError } from '@/lib/db/postgres';
 import type { InterestPage } from '@/lib/db/types';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/interest-pages
  * Obtiene las páginas de interés para la sección inferior del home
@@ -37,7 +39,7 @@ export async function GET() {
       pages: pages,
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'no-store, max-age=0',
       },
     });
 

@@ -1,21 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Save, Settings as SettingsIcon, Mail, Phone, MapPin, Globe, Building, MessageCircle, Youtube, Facebook } from 'lucide-react';
-
-type ConfigItem = {
-  id: number;
-  config_key: string;
-  config_value: string;
-  config_type: string;
-  description: string;
-};
+import { Save, Settings as SettingsIcon, Mail, Phone, MapPin, Globe, Building, MessageCircle } from 'lucide-react';
 
 type SettingsMap = Record<string, string>;
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsMap>({});
-  const [configItems, setConfigItems] = useState<ConfigItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -29,8 +20,11 @@ export default function SettingsPage() {
       const response = await fetch('/api/admin/settings');
       const data = await response.json();
       if (data.success) {
-        setConfigItems(data.data || []);
-        setSettings(data.settings || {});
+        const generalSettings: SettingsMap = { ...data.settings };
+        delete generalSettings.background_music_url;
+        delete generalSettings.facebook_page_id;
+        delete generalSettings.youtube_channel;
+        setSettings(generalSettings);
       }
     } catch (error) {
       console.error('Error al cargar configuración:', error);
@@ -197,43 +191,6 @@ export default function SettingsPage() {
                 onChange={(e) => handleChange('site_address', e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Calle Principal 123, Miraflores - Arequipa"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Redes Sociales */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Globe className="w-5 h-5 text-purple-600" />
-            Redes Sociales (IDs)
-          </h2>
-          <p className="text-gray-500 text-sm mb-4">
-            Solo coloca los IDs o nombres de usuario. Los enlaces completos se gestionan en la sección de Redes Sociales.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Facebook className="w-4 h-4 inline mr-1" /> Facebook Page ID
-              </label>
-              <input
-                type="text"
-                value={settings.facebook_page_id || ''}
-                onChange={(e) => handleChange('facebook_page_id', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="parroquia.ejemplo"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Youtube className="w-4 h-4 inline mr-1" /> YouTube Channel ID
-              </label>
-              <input
-                type="text"
-                value={settings.youtube_channel || ''}
-                onChange={(e) => handleChange('youtube_channel', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="UCxxxxxxxx"
               />
             </div>
           </div>

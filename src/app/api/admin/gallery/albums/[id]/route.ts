@@ -59,22 +59,23 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const body = await request.json();
     
     const { year, month, day, title, description, cover_image_url, date_event, display_order, is_active } = body;
+    const hasEventDate = Object.prototype.hasOwnProperty.call(body, 'date_event');
 
     const result = await query(
       `UPDATE gallery_albums SET
         year = COALESCE($1, year),
-        month = COALESCE($2, month),
-        day = COALESCE($3, day),
+        month = CASE WHEN $11 THEN $2 ELSE COALESCE($2, month) END,
+        day = CASE WHEN $11 THEN $3 ELSE COALESCE($3, day) END,
         title = COALESCE($4, title),
         description = COALESCE($5, description),
         cover_image_url = COALESCE($6, cover_image_url),
-        date_event = COALESCE($7, date_event),
+        date_event = CASE WHEN $11 THEN $7::date ELSE COALESCE($7, date_event) END,
         display_order = COALESCE($8, display_order),
         is_active = COALESCE($9, is_active),
         updated_at = CURRENT_TIMESTAMP
        WHERE id = $10
        RETURNING *`,
-      [year, month, day, title, description, cover_image_url, date_event, display_order, is_active, id]
+      [year, month, day, title, description, cover_image_url, date_event, display_order, is_active, id, hasEventDate]
     );
 
     if (result.rowCount === 0) {

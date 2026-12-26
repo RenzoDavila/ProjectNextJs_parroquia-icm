@@ -1,16 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import path from 'node:path';
+import { getUploadDirectory } from '@/lib/upload-storage';
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
-    const folder = (formData.get('folder') as string) || 'general'; // banners, services, gallery, etc.
+    const folderValue = formData.get('folder');
+    const folder = typeof folderValue === 'string' && folderValue ? folderValue : 'general';
     
     if (!file) {
       return NextResponse.json(
         { success: false, error: 'No se proporcionó ningún archivo' },
+        { status: 400 }
+      );
+    }
+
+    if (!/^[a-z0-9-]+$/i.test(folder)) {
+      return NextResponse.json(
+        { success: false, error: 'La carpeta de destino no es válida.' },
         { status: 400 }
       );
     }
@@ -42,27 +51,8 @@ export async function POST(request: NextRequest) {
     const extension = file.name.split('.').pop();
     const filename = `${timestamp}-${randomString}.${extension}`;
 
-    // --- AQUÍ ESTÁ EL CAMBIO CLAVE ---
-    let uploadDir;
-
-    if (process.env.NODE_ENV === 'production') {
-      // EN EL SERVIDOR: Guardar en public_html para que no se borre al actualizar la app
-      // y para que Apache sirva la imagen directamente.
-      // Ruta: /home/corazon2/public_html/uploads/team (o la carpeta que sea)
-      uploadDir = path.join('/home/corazon2/public_html/uploads', folder);
-    } else {
-      // EN TU PC: Guardar en la carpeta normal del proyecto
-      uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
-    }
-    // -------------------------------
-
-    // Crear directorio si no existe
-    try {
-      await mkdir(uploadDir, { recursive: true });
-    } catch (error) {
-      // El directorio ya existe o hubo un error de permisos
-      console.error('Info directorio:', error);
-    }
+    const uploadDir = getUploadDirectory(folder);
+    await mkdir(uploadDir, { recursive: true });
 
     // Guardar archivo
     const filepath = path.join(uploadDir, filename);
@@ -82,7 +72,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error al subir archivo:', error);
     return NextResponse.json(
-      { success: false, error: 'Error al subir el archivo' },
+      {
+        success: false,
+        error: process.env.NODE_ENV === 'development' && error instanceof Error
+          ? error.message
+          : 'Error al subir el archivo',
+      },
       { status: 500 }
     );
   }

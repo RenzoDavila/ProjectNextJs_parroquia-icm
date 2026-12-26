@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db/postgres';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/page-headers
  * Obtiene los headers de páginas (público, con cache)
@@ -31,7 +33,7 @@ export async function GET(request: Request) {
       { success: true, data: slug ? result.rows[0] || null : result.rows },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+          'Cache-Control': 'no-store, max-age=0',
         },
       }
     );

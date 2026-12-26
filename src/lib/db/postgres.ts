@@ -29,7 +29,7 @@ export function getPool(): Pool {
 
     pool = new Pool({
       ...poolConfig,
-      max: 5,
+      max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
       allowExitOnIdle: true,

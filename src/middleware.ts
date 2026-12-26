@@ -7,13 +7,8 @@ const { COOKIE_NAME } = AUTH_CONFIG;
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
-    // Permitir acceso a la página de login
+    // The login page must remain reachable even when a stale cookie exists.
     if (pathname === '/admin/login') {
-        const token = request.cookies.get(COOKIE_NAME)?.value;
-        // Si ya tiene token y va al login, redirigir al dashboard
-        if (token) {
-            return NextResponse.redirect(new URL('/admin', request.url));
-        }
         return NextResponse.next();
     }
 

@@ -58,7 +58,7 @@ export default function HorariosPage() {
 
   useEffect(() => {
     fetchSchedules();
-    fetch('/api/page-headers?slug=horarios')
+    fetch('/api/page-headers?slug=horarios', { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data) {

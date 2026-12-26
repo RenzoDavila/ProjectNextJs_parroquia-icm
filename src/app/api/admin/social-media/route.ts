@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 import type { SocialMedia } from '@/lib/db/types';
 
@@ -61,6 +62,13 @@ export async function POST(request: Request) {
         show_in_footer !== false,
       ]
     );
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
 
     return NextResponse.json({
       success: true,
@@ -127,6 +135,13 @@ export async function PUT(request: Request) {
       if (result.rowCount && result.rowCount > 0) {
         updated.push(result.rows[0]);
       }
+    }
+
+    try {
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
     }
 
     return NextResponse.json({

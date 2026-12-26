@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 
 interface RouteParams {
@@ -84,6 +85,12 @@ export async function PUT(request: Request, { params }: RouteParams) {
       );
     }
 
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Banner actualizado exitosamente',
@@ -118,6 +125,12 @@ export async function DELETE(request: Request, { params }: RouteParams) {
         { success: false, error: 'Banner no encontrado' },
         { status: 404 }
       );
+    }
+
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
     }
 
     return NextResponse.json({

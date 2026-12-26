@@ -1,0 +1,35 @@
+[00:00:03.808] Server  WARN     ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+[00:00:04.617] Server  LOG     [dotenv@17.2.3] injecting env (0) from .env.local -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+[00:00:04.748] Server  LOG      ✓ Ready in 3.7s
+[00:00:07.816] Server  LOG      ○ Compiling / ...
+[00:00:11.514] Server  LOG     Consulta ejecutada: {}
+[00:00:11.517] Server  LOG     Consulta ejecutada: {}
+[00:00:11.520] Server  LOG     Consulta ejecutada: {}
+[00:00:11.522] Server  LOG     Consulta ejecutada: {}
+[00:00:11.527] Server  LOG     Consulta ejecutada: {}
+[00:00:11.529] Server  LOG     Consulta ejecutada: {}
+[00:00:11.531] Server  LOG     Consulta ejecutada: {}
+[00:00:11.533] Server  LOG     Consulta ejecutada: {}
+[00:00:11.536] Server  LOG     Consulta ejecutada: {}
+[00:00:11.537] Server  LOG     Consulta ejecutada: {}
+[00:00:11.546] Server  LOG     Consulta ejecutada: {}
+[00:00:11.549] Server  LOG     Consulta ejecutada: {}
+[00:00:11.551] Server  LOG     Consulta ejecutada: {}
+[00:00:11.553] Server  LOG     Consulta ejecutada: {}
+[00:00:11.594] Server  LOG     Consulta ejecutada: {}
+[00:00:12.097] Server  LOG     Consulta ejecutada: {}
+[00:01:10.724] Server  LOG     Consulta ejecutada: {}
+[00:01:10.726] Server  LOG     Consulta ejecutada: {}
+[00:01:10.744] Server  LOG     Consulta ejecutada: {}
+[00:01:10.748] Server  LOG     Consulta ejecutada: {}
+[00:01:10.750] Server  LOG     Consulta ejecutada: {}
+[00:01:10.754] Server  LOG     Consulta ejecutada: {}
+[00:01:10.773] Server  LOG     Consulta ejecutada: {}
+[00:01:10.784] Server  LOG     Consulta ejecutada: {}
+[00:01:11.929] Server  LOG     Consulta ejecutada: {}
+[00:01:13.271] Server  ERROR   D:\DESARROLLO\Parroquia\ProjectNextJs_parroquia-icm\.next-dev\dev\server\chunks\node_modules_4d14a855._.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:01:13.273] Server  ERROR   D:\DESARROLLO\Parroquia\ProjectNextJs_parroquia-icm\.next-dev\dev\server\chunks\[root-of-the-server]__28784601._.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:01:13.302] Server  ERROR   D:\DESARROLLO\Parroquia\ProjectNextJs_parroquia-icm\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.dev.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:01:13.304] Server  ERROR   D:\DESARROLLO\Parroquia\ProjectNextJs_parroquia-icm\node_modules\next\dist\server\lib\trace\tracer.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:01:13.305] Server  ERROR   D:\DESARROLLO\Parroquia\ProjectNextJs_parroquia-icm\node_modules\next\dist\server\lib\router-utils\instrumentation-node-extensions.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:01:13.307] Server  ERROR   Error verificando token: JsonWebTokenError: jwt malformed

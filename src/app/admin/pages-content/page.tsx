@@ -7,6 +7,10 @@ import {
   Clock, Calendar, Heart, Users, Book, Star, Info, Upload, Check,
   Church, Phone, Mail, Music, Home, MapPin, BookOpen, CalendarDays, Sliders
 } from 'lucide-react';
+import {
+  DEFAULT_BACKGROUND_MUSIC_URL,
+  DEFAULT_HOME_SLIDER_BACKGROUND_URL,
+} from '@/lib/site-settings';
 
 type HomeService = {
   id: number;
@@ -42,6 +46,7 @@ type WelcomeSlide = {
   id: number;
   title: string;
   description: string;
+  image_url: string | null;
   icon: string;
   link_url: string;
   link_text: string;
@@ -105,6 +110,7 @@ const emptyPage: Omit<InterestPage, 'id'> = {
 const emptySlide: Omit<WelcomeSlide, 'id'> = {
   title: '',
   description: '',
+  image_url: '',
   icon: 'info',
   link_url: '',
   link_text: 'Ver más',
@@ -113,7 +119,7 @@ const emptySlide: Omit<WelcomeSlide, 'id'> = {
 };
 
 export default function PagesContentPage() {
-  const [activeTab, setActiveTab] = useState<'services' | 'interest' | 'headers' | 'slider'>('services');
+  const [activeTab, setActiveTab] = useState<'services' | 'interest' | 'headers' | 'slider' | 'music'>('services');
   
   // Servicios
   const [services, setServices] = useState<HomeService[]>([]);
@@ -141,20 +147,134 @@ export default function PagesContentPage() {
   // Slider de Inicio
   const [slides, setSlides] = useState<WelcomeSlide[]>([]);
   const [isLoadingSlides, setIsLoadingSlides] = useState(true);
+  const [slidesError, setSlidesError] = useState<string | null>(null);
   const [isSlideModalOpen, setIsSlideModalOpen] = useState(false);
   const [editingSlide, setEditingSlide] = useState<WelcomeSlide | null>(null);
   const [slideFormData, setSlideFormData] = useState(emptySlide);
+  const [homeSliderBackground, setHomeSliderBackground] = useState(DEFAULT_HOME_SLIDER_BACKGROUND_URL);
+  const [isUploadingHomeSliderBackground, setIsUploadingHomeSliderBackground] = useState(false);
+  const [isSavingHomeSliderBackground, setIsSavingHomeSliderBackground] = useState(false);
+  const [homeSliderBackgroundSaved, setHomeSliderBackgroundSaved] = useState(false);
+  const [backgroundMusicUrl, setBackgroundMusicUrl] = useState(DEFAULT_BACKGROUND_MUSIC_URL);
+  const [isSavingBackgroundMusic, setIsSavingBackgroundMusic] = useState(false);
+  const [backgroundMusicMessage, setBackgroundMusicMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const homeSliderBackgroundInputRef = useRef<HTMLInputElement>(null);
+  const slideImageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchServices();
     fetchInterestPages();
     fetchPageHeaders();
     fetchSlides();
+    fetchHomeSliderBackground();
   }, []);
+
+  const fetchHomeSliderBackground = async () => {
+    try {
+      const response = await fetch('/api/admin/settings');
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'No se pudo cargar la imagen de fondo');
+      }
+      setHomeSliderBackground(
+        data.settings?.home_slider_background_url ?? DEFAULT_HOME_SLIDER_BACKGROUND_URL
+      );
+      setBackgroundMusicUrl(
+        data.settings?.background_music_url ?? DEFAULT_BACKGROUND_MUSIC_URL
+      );
+    } catch (error) {
+      console.error('Error al cargar el fondo del slider:', error);
+    }
+  };
+
+  const handleSaveBackgroundMusic = async () => {
+    setIsSavingBackgroundMusic(true);
+    setBackgroundMusicMessage(null);
+
+    try {
+      const response = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          settings: { background_music_url: backgroundMusicUrl.trim() },
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'No se pudo guardar la música de fondo');
+      }
+
+      setBackgroundMusicUrl(backgroundMusicUrl.trim());
+      setBackgroundMusicMessage({
+        type: 'success',
+        text: 'Enlace de música guardado. Recarga la página pública para aplicar el cambio.',
+      });
+    } catch (error) {
+      console.error('Error al guardar la música de fondo:', error);
+      setBackgroundMusicMessage({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'No se pudo guardar la música de fondo',
+      });
+    } finally {
+      setIsSavingBackgroundMusic(false);
+    }
+  };
+
+  const handleHomeSliderBackgroundUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingHomeSliderBackground(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('folder', 'home-slider');
+
+      const response = await fetch('/api/upload', { method: 'POST', body: uploadData });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Error al subir la imagen');
+      }
+      setHomeSliderBackground(data.url);
+    } catch (error) {
+      console.error('Error al subir el fondo del slider:', error);
+      alert(error instanceof Error ? error.message : 'Error al subir la imagen');
+    } finally {
+      setIsUploadingHomeSliderBackground(false);
+      if (homeSliderBackgroundInputRef.current) {
+        homeSliderBackgroundInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleSaveHomeSliderBackground = async () => {
+    setIsSavingHomeSliderBackground(true);
+    try {
+      const response = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: { home_slider_background_url: homeSliderBackground } }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Error al guardar la imagen de fondo');
+      }
+      setHomeSliderBackgroundSaved(true);
+      setTimeout(() => setHomeSliderBackgroundSaved(false), 3000);
+    } catch (error) {
+      console.error('Error al guardar el fondo del slider:', error);
+      alert(error instanceof Error ? error.message : 'Error al guardar la imagen de fondo');
+    } finally {
+      setIsSavingHomeSliderBackground(false);
+    }
+  };
 
   // === SERVICIOS ===
   const fetchServices = async () => {
@@ -445,9 +565,14 @@ export default function PagesContentPage() {
     try {
       const res = await fetch('/api/admin/welcome-slides');
       const data = await res.json();
-      if (data.success) setSlides(data.data || []);
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'No se pudieron cargar los slides.');
+      }
+      setSlides(data.data || []);
+      setSlidesError(null);
     } catch (error) {
       console.error('Error fetching slides:', error);
+      setSlidesError(error instanceof Error ? error.message : 'No se pudieron cargar los slides.');
     } finally {
       setIsLoadingSlides(false);
     }
@@ -464,6 +589,7 @@ export default function PagesContentPage() {
     setSlideFormData({
       title: slide.title,
       description: slide.description || '',
+      image_url: slide.image_url || '',
       icon: slide.icon || 'info',
       link_url: slide.link_url || '',
       link_text: slide.link_text || 'Ver más',
@@ -502,6 +628,33 @@ export default function PagesContentPage() {
     }
   };
 
+  const handleSlideImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('folder', 'welcome-slides');
+
+      const response = await fetch('/api/upload', { method: 'POST', body: uploadData });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Error al subir la imagen');
+      }
+      setSlideFormData((previous) => ({ ...previous, image_url: data.url }));
+    } catch (error) {
+      console.error('Error al subir imagen del slide:', error);
+      alert(error instanceof Error ? error.message : 'Error al subir la imagen');
+    } finally {
+      setIsUploading(false);
+      if (slideImageInputRef.current) {
+        slideImageInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleDeleteSlide = async (id: number) => {
     if (!confirm('¿Eliminar este slide?')) return;
     
@@ -530,7 +683,7 @@ export default function PagesContentPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Contenido de Páginas</h1>
-            <p className="text-gray-500 mt-1">Gestiona los servicios, páginas de interés y headers de secciones</p>
+            <p className="text-gray-500 mt-1">Gestiona servicios, páginas de interés, headers, slider y música de fondo</p>
           </div>
         </div>
 
@@ -579,6 +732,17 @@ export default function PagesContentPage() {
           >
             <Sliders className="w-4 h-4" />
             Slider de Inicio ({slides.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('music')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap ${
+              activeTab === 'music'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Music className="w-4 h-4" />
+            Música de fondo
           </button>
         </div>
       </div>
@@ -750,6 +914,7 @@ export default function PagesContentPage() {
                       <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden relative border border-gray-200">
                         {formData.image_url ? (
                           <img 
+                            key={formData.image_url}
                             src={formData.image_url} 
                             alt={`Header ${label}`}
                             className="w-full h-full object-cover"
@@ -863,11 +1028,73 @@ export default function PagesContentPage() {
             </button>
           </div>
 
-          {isLoadingSlides ? (
+          <div className="border-b p-4 md:p-6">
+            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center">
+              <div className="aspect-video overflow-hidden rounded-lg bg-gray-100">
+                <img
+                  key={homeSliderBackground}
+                  src={homeSliderBackground || DEFAULT_HOME_SLIDER_BACKGROUND_URL}
+                  alt="Vista previa del fondo del slider de inicio"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <h3 className="font-semibold text-gray-900">Imagen de fondo del slider</h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Este fondo se muestra detrás de los slides de Bienvenidos en la página principal.
+                  </p>
+                </div>
+                <input
+                  type="url"
+                  value={homeSliderBackground}
+                  onChange={(e) => setHomeSliderBackground(e.target.value)}
+                  aria-label="URL de la imagen de fondo del slider"
+                  placeholder="URL de la imagen"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+                />
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="cursor-pointer rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-200">
+                    <input
+                      ref={homeSliderBackgroundInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleHomeSliderBackgroundUpload}
+                      className="hidden"
+                      disabled={isUploadingHomeSliderBackground}
+                    />
+                    {isUploadingHomeSliderBackground ? 'Subiendo...' : 'Subir imagen'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleSaveHomeSliderBackground}
+                    disabled={isSavingHomeSliderBackground || isUploadingHomeSliderBackground}
+                    className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    <Save className="h-4 w-4" />
+                    {isSavingHomeSliderBackground ? 'Guardando...' : 'Guardar fondo'}
+                  </button>
+                  {homeSliderBackgroundSaved && (
+                    <span className="flex items-center gap-1 text-sm font-medium text-emerald-600">
+                      <Check className="h-4 w-4" />
+                      Guardado
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {slidesError ? (
+            <div role="alert" className="p-8 text-center text-red-700">
+              No se pudieron cargar los slides. Verifica la migración de welcome_slides.
+              <p className="mt-2 text-sm">{slidesError}</p>
+            </div>
+          ) : isLoadingSlides ? (
             <div className="p-8 text-center text-gray-500">Cargando slides...</div>
           ) : slides.length === 0 ? (
             <div className="p-8 text-center text-gray-500">
-              No hay slides configurados. Haz clic en "Nuevo Slide" para agregar uno.
+              No hay slides configurados. Haz clic en &quot;Nuevo Slide&quot; para agregar uno.
             </div>
           ) : (
             <div className="divide-y">
@@ -879,8 +1106,12 @@ export default function PagesContentPage() {
                       <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">
                         #{slide.display_order}
                       </div>
-                      <div className="w-12 h-12 rounded-xl bg-[#002F57] flex items-center justify-center border border-white/10 shadow-sm flex-shrink-0">
-                        <IconComp className="w-6 h-6 text-white" />
+                      <div className="w-20 h-12 rounded-xl bg-[#002F57] flex items-center justify-center border border-white/10 shadow-sm flex-shrink-0 overflow-hidden">
+                        {slide.image_url ? (
+                          <img src={slide.image_url} alt={`Imagen de ${slide.title}`} className="h-full w-full object-cover" />
+                        ) : (
+                          <IconComp className="w-6 h-6 text-white" />
+                        )}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -896,7 +1127,7 @@ export default function PagesContentPage() {
                           <span className="font-mono text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
                             {slide.link_url}
                           </span>
-                          <span>Botón: "{slide.link_text}"</span>
+                          <span>Botón: &quot;{slide.link_text}&quot;</span>
                         </div>
                       </div>
                     </div>
@@ -921,6 +1152,67 @@ export default function PagesContentPage() {
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {activeTab === 'music' && (
+        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div className="border-b p-4">
+            <h2 className="flex items-center gap-2 font-semibold text-gray-900">
+              <Music className="h-5 w-5 text-emerald-600" />
+              Música de fondo
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Cambia la canción de YouTube que se reproduce en las páginas públicas.
+            </p>
+          </div>
+          <div className="space-y-4 p-4 md:p-6">
+            <div>
+              <label
+                htmlFor="pages-content-background-music-url"
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                Enlace de YouTube
+              </label>
+              <input
+                id="pages-content-background-music-url"
+                type="url"
+                value={backgroundMusicUrl}
+                onChange={(event) => {
+                  setBackgroundMusicUrl(event.target.value);
+                  setBackgroundMusicMessage(null);
+                }}
+                placeholder="https://youtu.be/..."
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+              />
+              <p className="mt-2 text-sm text-gray-500">
+                Deja el campo vacío para desactivar la música. Algunos navegadores pueden exigir que el visitante active el sonido.
+              </p>
+            </div>
+            {backgroundMusicMessage && (
+              <p
+                role={backgroundMusicMessage.type === 'error' ? 'alert' : 'status'}
+                className={
+                  backgroundMusicMessage.type === 'success'
+                    ? 'text-sm font-medium text-emerald-700'
+                    : 'text-sm font-medium text-red-700'
+                }
+              >
+                {backgroundMusicMessage.text}
+              </p>
+            )}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleSaveBackgroundMusic}
+                disabled={isSavingBackgroundMusic}
+                className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                {isSavingBackgroundMusic ? 'Guardando...' : 'Guardar música'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -1131,6 +1423,7 @@ export default function PagesContentPage() {
                 {pageFormData.image_url && (
                   <div className="mt-2 rounded-lg overflow-hidden h-32 bg-gray-100">
                     <img 
+                      key={pageFormData.image_url}
                       src={pageFormData.image_url} 
                       alt="Preview"
                       className="w-full h-full object-cover"
@@ -1234,6 +1527,43 @@ export default function PagesContentPage() {
                   placeholder="Ej: Horarios de Misas"
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Imagen de este slide
+                </label>
+                <input
+                  type="text"
+                  value={slideFormData.image_url || ''}
+                  onChange={(e) => setSlideFormData({ ...slideFormData, image_url: e.target.value })}
+                  placeholder="URL de la imagen (opcional)"
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                />
+                <div className="mt-2 flex items-center gap-3">
+                  <label className={`cursor-pointer rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 ${isUploading ? 'pointer-events-none opacity-50' : ''}`}>
+                    <input
+                      ref={slideImageInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSlideImageUpload}
+                      className="hidden"
+                      disabled={isUploading}
+                    />
+                    {isUploading ? 'Subiendo...' : 'Subir imagen'}
+                  </label>
+                  <span className="text-xs text-gray-500">Elige una imagen distinta para cada slide.</span>
+                </div>
+                {slideFormData.image_url && (
+                  <div className="mt-3 h-36 overflow-hidden rounded-lg bg-gray-100">
+                    <img
+                      key={slideFormData.image_url}
+                      src={slideFormData.image_url}
+                      alt="Vista previa del slide"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
               </div>
 
               <div>

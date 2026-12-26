@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 
 /**
@@ -64,6 +65,13 @@ export async function PUT(request: Request) {
        RETURNING *`,
       [page_slug, title, subtitle || null, image_url || null]
     );
+
+    try {
+      revalidatePath(`/${page_slug}`);
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
 
     return NextResponse.json({
       success: true,

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { query, handleDbError } from '@/lib/db/postgres';
 import type { HomeBanner } from '@/lib/db/types';
 
@@ -74,6 +75,12 @@ export async function POST(request: Request) {
         is_active !== false,
       ]
     );
+
+    try {
+      revalidatePath('/');
+    } catch (e) {
+      console.error('Error revalidating path:', e);
+    }
 
     return NextResponse.json({
       success: true,

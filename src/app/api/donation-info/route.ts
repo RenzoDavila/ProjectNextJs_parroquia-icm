@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { PAYMENT_INFO } from '@/lib/constants';
 
+export const dynamic = 'force-dynamic';
+
 const FALLBACK_DONATION = {
   id: 0,
   title: 'Donaciones y Aportes Parroquiales',
@@ -33,7 +35,7 @@ export async function GET() {
       data: data,
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'no-store, max-age=0',
       },
     });
   } catch (error) {

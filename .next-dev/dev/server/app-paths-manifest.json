@@ -1,0 +1,8 @@
+{
+  "/admin/login/page": "app/admin/login/page.js",
+  "/api/admin/welcome-slides/[id]/route": "app/api/admin/welcome-slides/[id]/route.js",
+  "/api/auth/login/route": "app/api/auth/login/route.js",
+  "/api/auth/me/route": "app/api/auth/me/route.js",
+  "/api/upload/route": "app/api/upload/route.js",
+  "/page": "app/page.js"
+}

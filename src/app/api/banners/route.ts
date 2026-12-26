@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { query, handleDbError } from '@/lib/db/postgres';
 import type { HomeBanner } from '@/lib/db/types';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/banners
  * Obtiene los banners activos para el slider principal
@@ -41,7 +43,7 @@ export async function GET() {
       slides: slides,
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'no-store, max-age=0',
       },
     });
 

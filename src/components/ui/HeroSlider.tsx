@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
+import ResilientImage from "@/components/ui/ResilientImage";
 
 interface HeroSlide {
   id: number;
@@ -58,13 +59,18 @@ export default function HeroSlider({ slides, autoPlayInterval = 5000 }: HeroSlid
           }`}
         >
           {/* Background Image with Parallax Effect */}
-          <div
-            className="absolute inset-0 bg-cover bg-center transform scale-110 transition-transform duration-[8000ms] ease-out"
-            style={{
-              backgroundImage: `url(${slide.image})`,
-              transform: index === currentSlide ? 'scale(1.1)' : 'scale(1.15)',
-            }}
-          >
+          <div className="absolute inset-0">
+            <ResilientImage
+              src={slide.image}
+              alt={`Imagen de ${slide.subtitle}`}
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              className="object-cover transition-transform duration-[8000ms] ease-out"
+              style={{
+                transform: index === currentSlide ? "scale(1.1)" : "scale(1.15)",
+              }}
+            />
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

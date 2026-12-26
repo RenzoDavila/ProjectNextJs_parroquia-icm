@@ -10,10 +10,8 @@ import {
   Image,
   FileText,
   UsersRound,
-  CheckCircle,
   AlertCircle,
   ArrowUpRight,
-  Activity,
 } from 'lucide-react';
 
 type Stats = {
@@ -40,9 +38,10 @@ type Stats = {
 type RecentReservation = {
   id: number;
   confirmation_code: string;
-  name: string;
-  last_name: string;
-  mass_type: string;
+  nombre: string;
+  apellidos: string;
+  tipo_misa: string;
+  tipo_misa_nombre: string;
   reservation_date: string;
   status: string;
 };
@@ -128,7 +127,7 @@ export default function AdminDashboard() {
     {
       name: 'Total Reservas',
       value: stats?.reservations?.total || 0,
-      change: '+12%',
+      change: 'Total acumulado',
       icon: Calendar,
       gradient: 'from-blue-500 to-blue-600',
       bgLight: 'bg-blue-50',
@@ -180,12 +179,6 @@ export default function AdminDashboard() {
             <p className="text-slate-300">
               Aquí tienes un resumen de la actividad de la Parroquia
             </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/20 rounded-xl border border-emerald-500/30">
-              <Activity className="w-5 h-5 text-emerald-400" />
-              <span className="text-emerald-400 font-medium">Sistema Activo</span>
-            </div>
           </div>
         </div>
       </div>
@@ -266,10 +259,10 @@ export default function AdminDashboard() {
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-slate-900 truncate">
-                        {reservation.name} {reservation.last_name}
+                        {reservation.nombre} {reservation.apellidos}
                       </p>
                       <p className="text-sm text-slate-500 truncate">
-                        {reservation.mass_type} • {new Date(reservation.reservation_date).toLocaleDateString('es-PE')}
+                        {reservation.tipo_misa_nombre || reservation.tipo_misa} • {new Date(reservation.reservation_date).toLocaleDateString('es-PE')}
                       </p>
                     </div>
                     <span className={`px-3 py-1 text-xs font-medium rounded-full border ${STATUS_COLORS[reservation.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
@@ -337,7 +330,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Alerts Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {(stats?.reservations?.pending || 0) > 0 && (
           <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6">
             <div className="flex gap-4">
@@ -361,19 +354,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6">
-          <div className="flex gap-4">
-            <div className="p-3 bg-emerald-100 rounded-xl h-fit">
-              <CheckCircle className="w-6 h-6 text-emerald-600" />
-            </div>
-            <div>
-              <h3 className="font-bold text-emerald-800 mb-1">Sistema Operativo</h3>
-              <p className="text-emerald-700 text-sm">
-                Todas las APIs están funcionando correctamente y la base de datos está conectada.
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -21,7 +21,6 @@ import {
   UsersRound,
   Share2,
   Bell,
-  Search,
   Home,
   Heart,
   UserCog,
@@ -121,9 +120,12 @@ export default function AdminLayout({
       const currentUser = await checkAuth();
       setUser(currentUser);
       setIsLoading(false);
+      if (!currentUser && pathname !== "/admin/login") {
+        router.replace("/admin/login");
+      }
     };
     verifyAuth();
-  }, []);
+  }, [pathname, router]);
 
   // Fetch unread messages count for notifications
   useEffect(() => {
@@ -359,18 +361,6 @@ export default function AdminLayout({
                 <p className="text-xs text-slate-500">
                   Panel de Administración
                 </p>
-              </div>
-            </div>
-
-            {/* Center - Search */}
-            <div className="hidden md:flex flex-1 max-w-md mx-8">
-              <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Buscar..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border-0 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:bg-white transition-all"
-                />
               </div>
             </div>
 
